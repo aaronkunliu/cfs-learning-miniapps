@@ -1,0 +1,42 @@
+{
+  "id": "en_US-ljspeech-medium",
+  "language": "en-US",
+  "speaker": "LJ Speech / Linda Johnson (female, US English)",
+  "engine": "Piper 1.8.0 (GPL-3.0-or-later)",
+  "engine_source": "https://github.com/OHF-Voice/piper1-gpl",
+  "repository": "https://huggingface.co/rhasspy/piper-voices",
+  "revision": "cf910fb59f1d79ab3b625a63993a108751c6c25d",
+  "model_url": "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1d79ab3b625a63993a108751c6c25d/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx",
+  "model_card": "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1d79ab3b625a63993a108751c6c25d/en/en_US/ljspeech/medium/MODEL_CARD",
+  "repository_license": "MIT (see retained REPOSITORY_README.md)",
+  "dataset_license": "Public domain in the US (upstream LJ Speech statement)",
+  "dataset_url": "https://keithito.com/LJ-Speech-Dataset/",
+  "attribution": "Piper; LJ Speech dataset; LibriVox; voice model by Bryce Beattie",
+  "sample_rate": 22050,
+  "channels": 1,
+  "sample_width": 2,
+  "checksums_sha256": {
+    "en_US-ljspeech-medium.onnx": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
+    "en_US-ljspeech-medium.onnx.json": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
+    "en_US-ljspeech-medium.MODEL_CARD": "fbee1529c89d36b3fe76d7e9f3f832dce17f44900a52d76a9bda735654766b4d",
+    "REPOSITORY_README.md": "33e93643fce5180886300f9f0070eeeab8af148efb8e84361f8904def80fd9fb",
+    "DATASET_LICENSE.html": "e34022ad6170be26b411be34e79c6c44c1524e01c91175feea03d01a26f3643c"
+  },
+  "locale": "en-US",
+  "actual_model": "en_US-ljspeech-medium.onnx",
+  "model_license": "MIT (official repository declaration)",
+  "model_license_scope_note": "Voice-specific model card separately identifies a public-domain dataset.",
+  "encoding": {
+    "format": "mp3",
+    "mime_type": "audio/mpeg",
+    "bitrate_kbps": 80,
+    "sample_rate": 22050,
+    "channels": 1,
+    "quality": 2,
+    "encoder": "lameenc",
+    "encoder_version": "1.9.0",
+    "decoder_validation": "miniaudio 1.73"
+  },
+  "attribution_file": "ATTRIBUTION.txt",
+  "notices_directory": "attribution/"
+}

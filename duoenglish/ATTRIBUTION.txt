@@ -1,0 +1,38 @@
+AMERICAN ENGLISH NEURAL SPEECH ASSETS
+
+Voice: en_US-ljspeech-medium (Piper), female American English, locale en-US.
+Dataset: LJ Speech / Linda Johnson, based on LibriVox recordings.
+Voice model training: Bryce Beattie (as linked from the retained model card).
+Repository: https://huggingface.co/rhasspy/piper-voices
+Pinned revision: cf910fb59f1d79ab3b625a63993a108751c6c25d
+Model: en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx
+
+MODEL AND DATASET LICENSE PROVENANCE
+The official model repository declares MIT in its retained repository README.
+The voice-specific model card identifies the LJ Speech dataset as public domain.
+The retained dataset page states that the dataset is public domain in the US.
+These are separate upstream declarations; repository licensing is not a claim
+that dataset rights are identical in every jurisdiction. No separate model-
+specific copyright/license notice was supplied alongside this voice's model card.
+The original repository declaration, model card, and dataset statement accompany
+these assets verbatim. See voice.json for exact model hashes and source URLs.
+Lessac is NOT used; its research-only dataset license was not suitable.
+
+LOCAL GENERATION AND ENCODING
+Synthesis: Piper 1.8.0, GPL-3.0-or-later.
+MP3 encoding: lameenc 1.9.0, GNU LGPL v3 notice retained.
+Verification decoder: miniaudio 1.73, MIT notice retained.
+Runtime notices are included for provenance. No runtime software or model weights
+are shipped in this static-asset bundle. Their software licenses do not by
+themselves establish or change the license of independently generated audio.
+
+All narration was synthesized and encoded locally on the self-hosted machine.
+No application text, code, or credentials were submitted to a third-party TTS
+service. Only public packages and model resources were downloaded.
+
+FORMAT AND LIMITATIONS
+Mono MP3, 22,050 Hz, 80 kbps CBR, SHA256(exact UTF-8 text).mp3 filenames.
+Voice quality is neural medium quality, not premium human narration. Pronunciation
+and subjective audio quality have not been comprehensively listened to.
+MP3 is lossy and adds slight encoder padding. Real iOS/browser playback still
+requires integration QA.

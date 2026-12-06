@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#126747">
+<meta name="description" content="CFS English: American English listening, vocabulary and workplace communication.">
+<title>DuoEnglish · CFS English</title>
+<link rel="stylesheet" href="mobile.css?v=10">
+<style>
+  :root{
+    --green:#58CC02;
+    --green-dark:#4CAD02;
+    --blue:#1CB0F6;
+    --red:#FF4B4B;
+    --gold:#FFC800;
+    --gray-bg:#F7F7F7;
+    --gray-border:#E5E5E5;
+    --text:#3C3C3C;
+    --muted:#AFAFAF;
+    --dk-bg:#131f2c;
+    --dk-bg2:#1a2a38;
+    --dk-card:#1b2a38;
+    --dk-border:#37464f;
+    --dk-text:#ffffff;
+    --dk-muted:#8f9bb3;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
+  html,body{margin:0;padding:0;height:100%;background:var(--gray-bg);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);overflow:hidden;}
+  #app{height:100%; display:flex; flex-direction:column;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 22px; background:#fff; border-bottom:2px solid var(--gray-border);
+    flex-shrink:0;
+  }
+  .topbar .brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; color:var(--green);}
+  .topbar .stats{display:flex; align-items:center; gap:18px;}
+  .stat{display:flex; align-items:center; gap:6px; font-weight:800; font-size:16px;}
+  .stat.streak{color:#FF9600;}
+  .stat.xp{color:var(--gold);}
+  .stat.hearts{color:var(--red);}
+
+  /* ===== PATH / HOME SCREEN ===== */
+  #pathScreen{flex:1; overflow-y:auto; padding:24px 0 60px;}
+  .unit-header{
+    margin:0 20px 18px; padding:18px 22px; border-radius:16px;
+    background:linear-gradient(135deg,var(--green),#7ED321); color:#fff;
+    box-shadow:0 4px 0 var(--green-dark);
+  }
+  .unit-header h2{margin:0 0 4px; font-size:19px;}
+  .unit-header p{margin:0; font-size:13px; opacity:.92;}
+
+  .path-nodes{display:flex; flex-direction:column; align-items:center; gap:28px; margin-bottom:34px;}
+  .node-wrap{display:flex; flex-direction:column; align-items:center;}
+  .node{
+    width:76px; height:76px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:30px; cursor:pointer; position:relative;
+    border:none; box-shadow:0 6px 0 rgba(0,0,0,.15);
+  }
+  .node.locked{background:#E5E5E5; color:var(--muted); box-shadow:0 6px 0 #cfcfcf; cursor:not-allowed;}
+  .node.unlocked{background:var(--green); color:#fff; box-shadow:0 6px 0 var(--green-dark);}
+  .node.completed{background:var(--gold); color:#fff; box-shadow:0 6px 0 #D9A900;}
+  .node:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.15) !important;}
+  .node-label{margin-top:8px; font-size:12.5px; font-weight:700; color:var(--muted); text-align:center; max-width:110px;}
+
+  /* ===== LESSON SCREEN (dark, Duolingo-style) ===== */
+  #lessonScreen{flex:1; display:flex; flex-direction:column; overflow:hidden; background:var(--dk-bg); color:var(--dk-text);}
+  .lesson-top{display:flex; align-items:center; gap:18px; padding:20px 26px 10px; flex-shrink:0; position:relative;}
+  .close-btn{background:none; border:none; font-size:26px; color:var(--dk-muted); cursor:pointer; line-height:1;}
+  .lesson-progress{flex:1; height:14px; background:#37464f; border-radius:8px; overflow:hidden; position:relative;}
+  .lesson-progress-fill{height:100%; background:var(--green); border-radius:8px; transition:width .3s ease; width:0%;}
+  .lesson-progress-fill.streak{background:var(--gold);}
+  .streak-badge{position:absolute; top:-20px; left:0; font-size:12px; font-weight:800; letter-spacing:.5px; color:var(--gold);}
+  .lesson-hearts{display:flex; align-items:center; gap:6px; font-size:19px; color:#ff4b4b; white-space:nowrap; font-weight:800;}
+  .lesson-hearts .n{font-size:18px;}
+
+  .exercise-area{flex:1; overflow-y:auto; padding:18px 40px 20px; display:flex; flex-direction:column; align-items:flex-start; max-width:900px; width:100%; margin:0 auto;}
+  .prompt{font-size:28px; font-weight:800; margin:10px 0 28px; text-align:left; max-width:640px; color:var(--dk-text);}
+  .replay-btn{
+    width:54px; height:54px; border-radius:50%; border:none; background:var(--blue); color:#fff;
+    font-size:22px; cursor:pointer; margin-bottom:18px; box-shadow:0 4px 0 #1593C8;
+  }
+  .replay-btn:active{transform:translateY(3px); box-shadow:none;}
+
+  .image-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%; max-width:480px;}
+  .image-card{
+    background:var(--dk-card); border:2px solid var(--dk-border); border-radius:16px;
+    padding:30px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; font-size:64px; min-height:120px;
+  }
+  .image-card .cap{font-size:14px; font-weight:700; color:var(--dk-text);}
+  .image-card.selected{border-color:var(--blue); background:#15324a;}
+  .image-card.correct{border-color:var(--green); background:#17331a;}
+  .image-card.wrong{border-color:var(--red); background:#3a1c20;}
+
+  .word-options{display:flex; flex-direction:column; gap:12px; width:100%; max-width:640px;}
+  .word-option{
+    background:var(--dk-card); border:2px solid var(--dk-border); border-radius:12px;
+    padding:18px 20px; font-size:18px; font-weight:600; cursor:pointer;
+    text-align:left; color:var(--dk-text); display:flex; align-items:center; gap:16px;
+  }
+  .word-option .opt-num{
+    flex-shrink:0; width:26px; height:26px; border-radius:8px; border:2px solid var(--dk-border);
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--dk-muted);
+  }
+  .word-option.selected{border-color:var(--blue); color:var(--blue);}
+  .word-option.selected .opt-num{border-color:var(--blue); color:var(--blue);}
+  .word-option.correct{border-color:var(--green); color:#58CC02;}
+  .word-option.correct .opt-num{border-color:var(--green); color:var(--green);}
+  .word-option.wrong{border-color:var(--red); color:#ff6161;}
+  .word-option.wrong .opt-num{border-color:var(--red); color:var(--red);}
+
+  .big-emoji{font-size:100px; margin-bottom:10px;}
+
+  .sentence-box{font-size:24px; font-weight:600; text-align:left; margin-bottom:26px; line-height:1.7; max-width:640px; color:var(--dk-text);}
+  .sentence-blank{
+    display:inline-block; min-width:90px; border-bottom:3px solid var(--dk-muted);
+    color:var(--dk-text); padding:0 6px;
+  }
+  .word-bank{display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-start; max-width:640px;}
+  .word-chip{
+    background:var(--dk-card); border:2px solid var(--dk-border); border-radius:12px;
+    padding:12px 18px; font-size:16px; font-weight:700; cursor:pointer; color:var(--dk-text);
+  }
+  .word-chip.used{opacity:.3; pointer-events:none;}
+  .word-chip.correct{border-color:var(--green); background:#17331a;}
+  .word-chip.wrong{border-color:var(--red); background:#3a1c20;}
+
+  /* ===== Complete the chat ===== */
+  .chat-row{display:flex; align-items:flex-start; gap:12px; margin-bottom:28px; max-width:640px;}
+  .chat-row-b{justify-content:flex-end; align-self:flex-end; margin-left:auto;}
+  .chat-avatar{width:56px; height:56px; border-radius:50%; background:#2a3b4a; display:flex; align-items:center; justify-content:center; font-size:30px; flex-shrink:0;}
+  .chat-bubble{
+    background:var(--dk-card); border:2px dashed var(--dk-border); border-radius:14px;
+    padding:12px 16px; font-size:16px; color:var(--dk-text); display:flex; align-items:center; gap:8px;
+    cursor:pointer; max-width:420px; text-align:left;
+  }
+  .chat-bubble-blank{
+    border:2px solid var(--dk-border); border-style:solid; cursor:default; min-width:160px;
+    color:var(--dk-muted); justify-content:flex-start;
+  }
+  .chat-bubble-blank.filled{color:var(--dk-text); border-color:var(--blue);}
+
+  /* ===== Tap what you hear ===== */
+  .tap-controls{display:flex; gap:14px; margin-bottom:30px;}
+  .tap-speaker{width:64px; height:64px; border-radius:16px; border:none; background:var(--blue); color:#0b2636; font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .tap-speaker.slow{background:#2a3b4a; color:var(--dk-text);}
+  .tap-built{min-height:64px; border-bottom:2px solid var(--dk-border); width:100%; max-width:640px; margin-bottom:30px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding-bottom:10px;}
+  .tap-tile{
+    background:var(--dk-card); border:2px solid var(--dk-border); border-radius:10px;
+    padding:10px 16px; font-size:17px; font-weight:600; cursor:pointer; color:var(--dk-text);
+  }
+  .tap-tile.placed{visibility:hidden;}
+  .tap-bank{display:flex; flex-wrap:wrap; gap:10px; max-width:640px;}
+
+  .lesson-bottom{
+    flex-shrink:0; padding:18px 26px 26px; border-top:2px solid var(--dk-border); background:var(--dk-bg);
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .skip-btn{
+    padding:14px 26px; border:2px solid var(--dk-border); border-radius:14px; font-size:15px; font-weight:800;
+    letter-spacing:.5px; cursor:pointer; background:transparent; color:var(--dk-muted);
+  }
+  .check-btn{
+    padding:14px 46px; border:none; border-radius:14px; font-size:15px; font-weight:800;
+    letter-spacing:.5px; cursor:pointer; background:#37464f; color:#55606b;
+  }
+  .check-btn.active{background:var(--green); color:#fff; cursor:pointer;}
+  .check-btn.active:active{transform:translateY(2px);}
+
+  .feedback-banner{
+    position:fixed; left:0; right:0; bottom:0; padding:20px 26px 26px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px; transform:translateY(100%);
+    transition:transform .25s ease; z-index:20; flex-wrap:wrap;
+  }
+  .feedback-banner.show{transform:translateY(0);}
+  .feedback-banner.ok{background:var(--dk-bg2);}
+  .feedback-banner.bad{background:var(--dk-bg2);}
+  .feedback-left{display:flex; align-items:center; gap:16px; flex:1; min-width:260px;}
+  .feedback-icon{width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;}
+  .feedback-banner.ok .feedback-icon{background:rgba(88,204,2,.15); color:var(--green);}
+  .feedback-banner.bad .feedback-icon{background:rgba(255,75,75,.15); color:var(--red);}
+  .feedback-text{display:flex; flex-direction:column; gap:2px;}
+  .feedback-title{font-size:19px; font-weight:800;}
+  .feedback-banner.ok .feedback-title{color:var(--green);}
+  .feedback-banner.bad .feedback-title{color:var(--red);}
+  .feedback-sub{font-size:13px; color:var(--dk-muted); max-width:460px;}
+  .feedback-meta{display:flex; gap:18px; margin-top:6px;}
+  .feedback-meta button{background:none; border:none; font-size:12px; font-weight:800; letter-spacing:.3px; cursor:pointer; color:var(--dk-muted); display:flex; align-items:center; gap:4px;}
+  .feedback-banner.ok .feedback-meta button{color:var(--green);}
+  .feedback-banner.bad .feedback-meta button{color:var(--red);}
+  .continue-btn{
+    padding:16px 40px; border:none; border-radius:14px; font-size:16px; font-weight:800; cursor:pointer; color:#fff;
+  }
+  .feedback-banner.ok .continue-btn{background:var(--green);}
+  .feedback-banner.bad .continue-btn{background:var(--red);}
+  .continue-btn:active{transform:translateY(2px);}
+  .feedback-audio{display:none;}
+
+  /* ===== END SCREENS ===== */
+  .end-screen{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:30px; text-align:center;}
+  .end-emoji{font-size:100px; animation:pop .5s ease;}
+  @keyframes pop{0%{transform:scale(0);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+  .end-screen h1{margin:0; font-size:28px; color:var(--text);}
+  .end-stats{display:flex; gap:24px; margin:10px 0;}
+  .end-stat{background:#fff; border-radius:14px; padding:16px 22px; box-shadow:0 3px 0 var(--gray-border); min-width:100px;}
+  .end-stat .n{font-size:26px; font-weight:800;}
+  .end-stat .l{font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase;}
+  .end-stat.xp .n{color:var(--gold);}
+  .end-stat.acc .n{color:var(--blue);}
+  .big-btn{
+    width:100%; max-width:320px; padding:17px 0; border:none; border-radius:14px;
+    font-size:16px; font-weight:800; cursor:pointer; color:#fff; background:var(--green);
+    box-shadow:0 4px 0 var(--green-dark); margin-top:10px;
+  }
+  .big-btn:active{transform:translateY(3px); box-shadow:none;}
+  .big-btn.secondary{background:#fff; color:var(--text); border:2px solid var(--gray-border); box-shadow:0 4px 0 var(--gray-border);}
+
+  .hidden{display:none !important;}
+  button{font-family:inherit;}
+  button:focus-visible{outline:3px solid #126492; outline-offset:3px;}
+  .audio-toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 20px; background:#fff; border-bottom:1px solid var(--gray-border);}
+  .audio-btn,.study-btn{border:2px solid var(--gray-border); border-radius:12px; padding:10px 14px; background:#fff; color:#354353; font-size:15px; cursor:pointer; min-height:44px;}
+  .audio-btn[aria-pressed="true"]{border-color:var(--blue); background:#e8f6ff;}
+  .study-btn{margin-top:12px; font-weight:700;}
+  .audio-status{font-size:13px; color:#475566;}
+  .audio-status.error{color:#b62020; font-weight:700;}
+  #studyScreen{flex:1; overflow:auto; padding:24px; }
+  .study-heading{display:flex; gap:12px; align-items:center; flex-wrap:wrap; max-width:760px; margin:0 auto 20px;}
+  .study-heading h1{flex:1; font-size:23px;}
+  .study-card{max-width:760px; margin:0 auto; padding:24px; background:#fff; border:2px solid var(--gray-border); border-radius:24px;}
+  .study-emoji{font-size:72px; text-align:center;}
+  .study-word{display:block; background:none; border:none; font-size:34px; font-weight:800; color:#245d85; cursor:pointer; margin:10px auto; padding:10px;}
+  .study-text{display:block; text-align:left; width:100%; line-height:1.6; background:#f4f8fc; border:none; border-radius:14px; padding:16px; margin:12px 0; font-size:18px; color:#283746; cursor:pointer;}
+  .study-text strong{display:block; font-size:13px; text-transform:uppercase; color:#38627c;}
+  .study-nav{display:flex; justify-content:space-between; gap:12px; margin-top:20px; flex-wrap:wrap;}
+  .study-counter{font-weight:700; color:#586575;}
+  .feedback-banner{max-height:70vh; overflow-y:auto; visibility:hidden;}
+  .feedback-banner.show{visibility:visible;}
+  .feedback-sub{line-height:1.5;}
+  .feedback-audio{display:flex; gap:8px; flex-wrap:wrap;}
+  .word-chip.selected{border-color:var(--blue); background:#DDF4FF;}
+  .exercise-area button.image-card,.exercise-area button.word-option,.exercise-area button.word-chip{font-family:inherit; color:var(--dk-text);}
+  .exercise-area button.word-option.selected,.exercise-area button.word-chip.selected{color:var(--blue);}
+  .exercise-area button.word-option.correct,.exercise-area button.word-chip.correct{color:#58CC02;}
+  .exercise-area button.word-option.wrong,.exercise-area button.word-chip.wrong{color:#ff6161;}
+  .prompt-audio{margin-bottom:14px;}
+  @media(min-width:850px){#pathScreen{padding-left:calc((100% - 800px)/2); padding-right:calc((100% - 800px)/2);}}
+  @media(max-width:520px){.topbar{padding:10px 12px;} .topbar .brand{font-size:18px;} .topbar .stats{gap:10px;} .audio-toolbar{padding:8px;} .study-card{padding:16px;} #studyScreen{padding:14px;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="brand">CFS English <span class="brand-tag">DuoEnglish</span></div>
+    <div class="stats">
+      <div class="stat streak">🔥 <span id="streakCount">0</span></div>
+      <div class="stat xp">⭐ <span id="xpCount">0</span></div>
+    </div>
+  </div>
+
+  <div class="audio-toolbar" aria-label="Voice controls">
+    <button class="audio-btn" id="narrationToggle" aria-pressed="true" onclick="toggleNarration()">🔊 Narration on</button>
+    <button class="audio-btn" id="slowToggle" aria-pressed="false" onclick="toggleSlow()">🐢 Slow voice</button>
+    <button class="audio-btn" onclick="stopSpeech()">⏹ Stop voice</button>
+    <span class="audio-status" id="audioStatus" role="status" aria-live="polite">Tap text or a speaker to listen.</span>
+  </div>
+  <div id="pathScreen"></div>
+  <div id="studyScreen" class="hidden"></div>
+
+  <div id="lessonScreen" class="hidden">
+    <div class="lesson-top">
+      <button class="close-btn" aria-label="Exit lesson" onclick="exitLesson()">✕</button>
+      <div class="lesson-progress"><div class="lesson-progress-fill" id="lessonProgressFill"></div></div>
+      <div class="lesson-hearts" id="lessonHearts">❤️ <span class="n" id="heartsCount">5</span></div>
+    </div>
+    <div class="exercise-area" id="exerciseArea"></div>
+    <div class="lesson-bottom">
+      <button class="skip-btn" onclick="skipExercise()">SKIP</button>
+      <button class="check-btn" id="checkBtn" onclick="checkAnswer()">CHECK</button>
+    </div>
+  </div>
+
+  <div id="feedbackBanner" class="feedback-banner">
+    <div class="feedback-left">
+      <div class="feedback-icon" id="feedbackIcon">✓</div>
+      <div class="feedback-text">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-sub" id="feedbackSub"></div>
+        <div class="feedback-meta">
+          <button type="button" onclick="readFeedback()">🔊 Read explanation</button>
+          <button type="button" onclick="readFeedback(true)">🐢 Read slowly</button>
+        </div>
+      </div>
+    </div>
+    <button class="continue-btn" id="continueBtn" onclick="nextExercise()">CONTINUE</button>
+  </div>
+
+  <div id="completeScreen" class="end-screen hidden">
+    <div class="end-emoji">🎉</div>
+    <h1>Lesson Complete!</h1>
+    <div class="end-stats">
+      <div class="end-stat xp"><div class="n" id="finalXp">+10</div><div class="l">XP</div></div>
+      <div class="end-stat acc"><div class="n" id="finalAcc">100%</div><div class="l">Accuracy</div></div>
+    </div>
+    <button class="big-btn" onclick="backToPath()">CONTINUE</button>
+  </div>
+
+  <div id="outOfHeartsScreen" class="end-screen hidden">
+    <div class="end-emoji">💔</div>
+    <h1>Out of Hearts!</h1>
+    <p style="color:var(--muted); max-width:300px;">Don't worry — practice makes perfect. Try this lesson again!</p>
+    <button class="big-btn" onclick="retryLesson()">PRACTICE AGAIN</button>
+    <button class="big-btn secondary" onclick="backToPath()">BACK TO PATH</button>
+  </div>
+</div>
+
+<script src="content.js"></script>
+<script src="professional.js?v=10"></script>
+<script src="audio-manifest.js?v=10"></script>
+<script src="voice.js?v=10"></script>
+<script>
+/* =========================================================
+   WORD BANK — the full vocabulary content for the course
+   ========================================================= */
+const UNITS = [
+  { id:'basics', title:'Basics', subtitle:'Greetings & everyday words', words:[
+    {w:'hello', emoji:'👋', sentence:'{blank}! Nice to meet you.'},
+    {w:'goodbye', emoji:'🚶', sentence:'{blank}! I will see you soon.'},
+    {w:'yes', emoji:'✅', sentence:'{blank}, I would love to come.'},
+    {w:'no', emoji:'❌', sentence:"{blank}, thank you, I'm full."},
+    {w:'please', emoji:'🙏', sentence:'Can you help me, {blank}?'},
+    {w:'thank you', emoji:'💐', sentence:'{blank} for the lovely gift.'},
+    {w:'friend', emoji:'🤝', sentence:'She is my best {blank}.'},
+    {w:'sorry', emoji:'😔', sentence:'I am {blank} I was late.'}
+  ]},
+  { id:'animals', title:'Animals', subtitle:'Creatures big and small', words:[
+    {w:'dog', emoji:'🐶', sentence:'The {blank} is sleeping on the rug.'},
+    {w:'cat', emoji:'🐱', sentence:'Our {blank} loves to nap in the sun.'},
+    {w:'bird', emoji:'🐦', sentence:'A little {blank} sang outside my window.'},
+    {w:'fish', emoji:'🐟', sentence:'The {blank} swam quietly in the pond.'},
+    {w:'horse', emoji:'🐴', sentence:'She rode the {blank} across the field.'},
+    {w:'rabbit', emoji:'🐰', sentence:'The {blank} hopped through the garden.'},
+    {w:'lion', emoji:'🦁', sentence:'The {blank} rested under the big tree.'},
+    {w:'elephant', emoji:'🐘', sentence:'The {blank} sprayed water with its trunk.'}
+  ]},
+  { id:'food', title:'Food & Drink', subtitle:'Yummy everyday words', words:[
+    {w:'apple', emoji:'🍎', sentence:'She ate a sweet red {blank}.'},
+    {w:'bread', emoji:'🍞', sentence:'He baked fresh {blank} this morning.'},
+    {w:'water', emoji:'💧', sentence:'Please drink a glass of {blank}.'},
+    {w:'milk', emoji:'🥛', sentence:'I poured some {blank} into my cereal.'},
+    {w:'egg', emoji:'🥚', sentence:'She cooked an {blank} for breakfast.'},
+    {w:'rice', emoji:'🍚', sentence:'We had {blank} with our dinner.'},
+    {w:'cheese', emoji:'🧀', sentence:'He added {blank} to his sandwich.'},
+    {w:'coffee', emoji:'☕', sentence:'She enjoys a warm cup of {blank}.'}
+  ]},
+  { id:'family', title:'Family', subtitle:'The people we love', words:[
+    {w:'mother', emoji:'👩', sentence:'My {blank} makes the best soup.'},
+    {w:'father', emoji:'👨', sentence:'My {blank} taught me how to swim.'},
+    {w:'sister', emoji:'👧', sentence:'My {blank} is studying at college.'},
+    {w:'brother', emoji:'👦', sentence:'My {blank} plays the guitar well.'},
+    {w:'baby', emoji:'👶', sentence:'The {blank} smiled at her mother.'},
+    {w:'grandmother', emoji:'👵', sentence:'My {blank} tells wonderful stories.'},
+    {w:'grandfather', emoji:'👴', sentence:'My {blank} loves to garden.'},
+    {w:'cousin', emoji:'🧑', sentence:'My {blank} is visiting us this summer.'}
+  ]},
+  { id:'colors', title:'Colors & Numbers', subtitle:'See and count the world', words:[
+    {w:'red', emoji:'🔴', sentence:'She wore a bright {blank} dress.'},
+    {w:'blue', emoji:'🔵', sentence:'The sky looked {blank} and clear.'},
+    {w:'green', emoji:'🟢', sentence:'The grass turned {blank} in spring.'},
+    {w:'yellow', emoji:'🟡', sentence:'He painted the wall {blank}.'},
+    {w:'one', emoji:'1️⃣', sentence:'I only need {blank} more minute.'},
+    {w:'two', emoji:'2️⃣', sentence:'She bought {blank} tickets for the show.'},
+    {w:'three', emoji:'3️⃣', sentence:'There are {blank} apples in the bowl.'},
+    {w:'four', emoji:'4️⃣', sentence:'We waited for {blank} friends to arrive.'}
+  ]},
+  { id:'weather', title:'Weather & Nature', subtitle:'The world outside', words:[
+    {w:'sun', emoji:'☀️', sentence:'The {blank} was warm this afternoon.'},
+    {w:'rain', emoji:'🌧️', sentence:'The {blank} fell softly all night.'},
+    {w:'snow', emoji:'❄️', sentence:'The {blank} covered the whole yard.'},
+    {w:'wind', emoji:'💨', sentence:'A cool {blank} blew through the trees.'},
+    {w:'tree', emoji:'🌳', sentence:'We sat under the old {blank}.'},
+    {w:'flower', emoji:'🌸', sentence:'She picked a beautiful {blank}.'},
+    {w:'mountain', emoji:'⛰️', sentence:'They hiked up the tall {blank}.'},
+    {w:'ocean', emoji:'🌊', sentence:'We watched the waves in the {blank}.'}
+  ]},
+  { id:'body', title:'Body & Health', subtitle:'Parts of you', words:[
+    {w:'eye', emoji:'👁️', sentence:'She has a sparkle in her {blank}.'},
+    {w:'hand', emoji:'✋', sentence:'He waved his {blank} at us.'},
+    {w:'foot', emoji:'🦶', sentence:'She hurt her {blank} while running.'},
+    {w:'heart', emoji:'❤️', sentence:'Her {blank} felt full of joy.'},
+    {w:'mouth', emoji:'👄', sentence:'He opened his {blank} to sing.'},
+    {w:'ear', emoji:'👂', sentence:'She whispered softly in my {blank}.'},
+    {w:'nose', emoji:'👃', sentence:'The puppy sniffed with its {blank}.'},
+    {w:'tooth', emoji:'🦷', sentence:'The dentist checked every {blank}.'}
+  ]},
+  { id:'actions', title:'Actions', subtitle:'Things we do', words:[
+    {w:'run', emoji:'🏃', sentence:'They {blank} every morning in the park.'},
+    {w:'eat', emoji:'🍴', sentence:'We {blank} dinner together as a family.'},
+    {w:'sleep', emoji:'😴', sentence:'The baby likes to {blank} early.'},
+    {w:'swim', emoji:'🏊', sentence:'She loves to {blank} in the lake.'},
+    {w:'read', emoji:'📖', sentence:'He likes to {blank} before bed.'},
+    {w:'write', emoji:'✍️', sentence:'She likes to {blank} in her journal.'},
+    {w:'drive', emoji:'🚗', sentence:'He will {blank} us to the station.'},
+    {w:'fly', emoji:'✈️', sentence:'The plane will {blank} over the ocean.'}
+  ]}
+];
+
+/* =========================================================
+   Build flattened lesson list from units (2 lessons per unit)
+   ========================================================= */
+UNITS.push(...EXTRA_UNITS);
+UNITS.push(...PROFESSIONAL_UNITS);
+Object.assign(WORD_DETAILS, PROFESSIONAL_DETAILS);
+const LESSONS = [];
+UNITS.forEach(unit => {
+  const half = Math.ceil(unit.words.length / 2);
+  const parts = [unit.words.slice(0, half), unit.words.slice(half)];
+  parts.forEach((wordsSubset, idx) => {
+    if (wordsSubset.length === 0) return;
+    LESSONS.push({
+      id: unit.id + '_' + idx,
+      unitId: unit.id,
+      unitTitle: unit.title,
+      unitSubtitle: unit.subtitle,
+      lessonLabel: 'Lesson ' + (idx + 1),
+      words: wordsSubset,
+      allUnitWords: unit.words
+    });
+  });
+});
+
+/* =========================================================
+   Progress persistence
+   ========================================================= */
+const STORAGE_KEY = 'cfs_duoenglish_progress_v1';
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  }catch(e){}
+  return { completed: {}, xp: 0, streak: 0, lastActiveDate: null };
+}
+function saveProgress(p){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+}
+let progress = loadProgress();
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function updateStreakOnComplete(){
+  const today = todayStr();
+  if (progress.lastActiveDate === today) {
+    // already counted today
+  } else {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = yesterday.getFullYear()+'-'+String(yesterday.getMonth()+1).padStart(2,'0')+'-'+String(yesterday.getDate()).padStart(2,'0');
+    if (progress.lastActiveDate === yStr) {
+      progress.streak += 1;
+    } else {
+      progress.streak = 1;
+    }
+    progress.lastActiveDate = today;
+  }
+}
+
+function renderTopbar(){
+  document.getElementById('streakCount').textContent = progress.streak;
+  document.getElementById('xpCount').textContent = progress.xp;
+}
+
+/* =========================================================
+   Utility
+   ========================================================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function sample(arr, n, exclude){
+  const pool = arr.filter(x => x !== exclude);
+  return shuffle(pool).slice(0, n);
+}
+let narrationOn = localStorage.getItem('cfs_narration') !== 'off';
+let slowVoice = localStorage.getItem('cfs_slow_voice') === 'on';
+let exerciseNarrationTimer = null;
+
+function audioStatus(text, error = false){
+  const status = document.getElementById('audioStatus');
+  status.textContent = text;
+  status.classList.toggle('error', error);
+}
+window.cfsAudioError = message => audioStatus(message, true);
+window.cfsAudioState = message => audioStatus(message);
+
+function stopSpeech(){
+  clearTimeout(exerciseNarrationTimer);
+  CFSVoice.stop();
+  audioStatus('Voice stopped. Tap any speaker to listen again.');
+}
+
+function speakSequence(texts, slow = slowVoice){
+  stopSpeech();
+  CFSVoice.speakSequence(texts, slow ? 0.8 : 1);
+}
+
+function changeVoiceEngine(engine){
+  stopSpeech();
+  CFSVoice.setEngine(engine);
+  speak('Welcome to CFS English. Clear communication starts here.');
+}
+function speak(text){
+  speakSequence([text]);
+}
+
+function toggleNarration(){
+  narrationOn = !narrationOn;
+  localStorage.setItem('cfs_narration', narrationOn ? 'on' : 'off');
+  if(!narrationOn) stopSpeech();
+  renderVoiceControls();
+}
+
+function toggleSlow(){
+  slowVoice = !slowVoice;
+  localStorage.setItem('cfs_slow_voice', slowVoice ? 'on' : 'off');
+  stopSpeech();
+  renderVoiceControls();
+}
+
+function renderVoiceControls(){
+  const narration = document.getElementById('narrationToggle');
+  narration.textContent = narrationOn ? '🔊 Narration on' : '🔇 Narration off';
+  narration.setAttribute('aria-pressed', String(narrationOn));
+  document.getElementById('slowToggle').setAttribute('aria-pressed', String(slowVoice));
+}
+
+let studyUnit = null;
+let studyIndex = 0;
+function wordNarrative(word){
+  const details = WORD_DETAILS[word.w];
+  return [word.w + '.', details.definition, 'A useful phrase: ' + details.phrase + '.',
+    'For example: ' + details.example, details.note];
+}
+
+function openStudy(unitIndex){
+  stopSpeech();
+  studyUnit = UNITS[unitIndex];
+  studyIndex = 0;
+  document.getElementById('pathScreen').classList.add('hidden');
+  document.getElementById('lessonScreen').classList.add('hidden');
+  document.getElementById('completeScreen').classList.add('hidden');
+  document.getElementById('outOfHeartsScreen').classList.add('hidden');
+  document.getElementById('studyScreen').classList.remove('hidden');
+  renderStudy();
+}
+
+function studyText(label, text){
+  return `<button class="study-text" data-speech="${escAttr(text)}"><strong>${label} · tap to hear</strong>${escapeHtml(text)}</button>`;
+}
+
+function renderStudy(){
+  stopSpeech();
+  const word = studyUnit.words[studyIndex];
+  const details = WORD_DETAILS[word.w];
+  const screen = document.getElementById('studyScreen');
+  screen.innerHTML = `
+    <div class="study-heading"><button class="audio-btn" onclick="backToPath()">← Lessons</button>
+      <h1>${studyUnit.title} · Listen & learn</h1></div>
+    <article class="study-card">
+      <div class="study-emoji" aria-hidden="true">${word.emoji}</div>
+      <button class="study-word" onclick="speak(studyUnit.words[studyIndex].w)">🔊 ${escapeHtml(word.w)}</button>
+      <div class="feedback-audio">
+        <button class="audio-btn" onclick="speakSequence(wordNarrative(studyUnit.words[studyIndex]))">🔊 Read this card</button>
+        <button class="audio-btn" onclick="speakSequence(wordNarrative(studyUnit.words[studyIndex]), true)">🐢 Practice slowly</button>
+        <button class="audio-btn" onclick="speakSequence(studyUnit.words.flatMap(wordNarrative))">🎧 Read whole unit</button>
+      </div>
+      ${studyText('Meaning', details.definition)}
+      ${studyText('Useful phrase', details.phrase)}
+      ${studyText('Example sentence', details.example)}
+      ${studyText('Usage tip', details.note)}
+      <div class="study-nav">
+        <button class="audio-btn" onclick="moveStudy(-1)" ${studyIndex === 0 ? 'disabled' : ''}>← Previous</button>
+        <span class="study-counter">${studyIndex + 1} of ${studyUnit.words.length}</span>
+        <button class="audio-btn" onclick="moveStudy(1)" ${studyIndex === studyUnit.words.length - 1 ? 'disabled' : ''}>Next →</button>
+      </div>
+    </article>`;
+  screen.querySelectorAll('[data-speech]').forEach(button => {
+    button.addEventListener('click', () => speak(button.dataset.speech));
+  });
+  screen.scrollTop = 0;
+  if(narrationOn) speakSequence(wordNarrative(word));
+}
+
+function moveStudy(delta){
+  studyIndex = Math.max(0, Math.min(studyUnit.words.length - 1, studyIndex + delta));
+  renderStudy();
+}
+
+function escapeHtml(text){
+  return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* =========================================================
+   Exercise generation
+   ========================================================= */
+function buildExercisesForLesson(lesson){
+  const exercises = [];
+  const unitWords = lesson.allUnitWords;
+
+  lesson.words.forEach(word => {
+    const distractors = sample(unitWords, 3, word);
+
+    // 1. pick the image matching the word
+    exercises.push({
+      type:'pick_image',
+      prompt: `Tap the picture for "${word.w}"`,
+      correct: word.w,
+      options: shuffle([word, ...distractors]).map(x => ({emoji:x.emoji, w:x.w}))
+    });
+
+    // 2. listen and pick the image
+    exercises.push({
+      type:'listen_pick_image',
+      prompt: 'Listen and tap the matching picture',
+      speakText: word.w,
+      correct: word.w,
+      options: shuffle([word, ...sample(unitWords,3,word)]).map(x => ({emoji:x.emoji, w:x.w}))
+    });
+
+    // 3. pick the word matching the image
+    exercises.push({
+      type:'pick_word_for_image',
+      prompt: 'Which word matches this picture?',
+      emoji: word.emoji,
+      correct: word.w,
+      options: shuffle([word.w, ...sample(unitWords,3,word).map(x=>x.w)])
+    });
+
+    // 4. complete the sentence
+    exercises.push({
+      type:'complete_sentence',
+      prompt: 'Complete the sentence',
+      sentence: word.sentence,
+      correct: word.w,
+      options: shuffle([word.w, ...sample(unitWords,3,word).map(x=>x.w)])
+    });
+    exercises.push({
+      type:'listen_sentence',
+      prompt:'Listen to the sentence. Which word do you hear?',
+      speakText:WORD_DETAILS[word.w].example,
+      correct:word.w,
+      options:shuffle([word.w, ...sample(unitWords,3,word).map(x=>x.w)])
+    });
+    exercises.push({
+      type:'phrase_meaning',
+      prompt:'Which word matches this meaning?',
+      meaning:WORD_DETAILS[word.w].definition,
+      correct:word.w,
+      options:shuffle([word.w, ...sample(unitWords,3,word).map(x=>x.w)])
+    });
+  });
+
+  if (lesson.id === 'basics_0' && window.CHAT_EXERCISES) {
+    exercises.push(...window.CHAT_EXERCISES);
+  }
+  if (lesson.id === 'basics_0' && window.TAP_EXERCISES) {
+    exercises.push(...window.TAP_EXERCISES);
+  }
+  if (lesson.id === 'basics_1' && window.TAP_EXERCISES_L2) {
+    exercises.push(...window.TAP_EXERCISES_L2);
+  }
+  if (lesson.id === 'animals_0' && window.TAP_EXERCISES_L3) {
+    exercises.push(...window.TAP_EXERCISES_L3);
+  }
+  if (lesson.id === 'animals_1' && window.TAP_EXERCISES_L4) {
+    exercises.push(...window.TAP_EXERCISES_L4);
+  }
+  if (lesson.id === 'food_0' && window.TAP_EXERCISES_L5) {
+    exercises.push(...window.TAP_EXERCISES_L5);
+  }
+  if (lesson.id === 'food_1' && window.TAP_EXERCISES_L6) {
+    exercises.push(...window.TAP_EXERCISES_L6);
+  }
+  if (lesson.id === 'family_0' && window.TAP_EXERCISES_L7) {
+    exercises.push(...window.TAP_EXERCISES_L7);
+  }
+  if (lesson.id === 'family_1' && window.TAP_EXERCISES_L8) {
+    exercises.push(...window.TAP_EXERCISES_L8);
+  }
+  if (lesson.id === 'colors_0' && window.TAP_EXERCISES_L9) {
+    exercises.push(...window.TAP_EXERCISES_L9);
+  }
+  if (lesson.id === 'colors_1' && window.TAP_EXERCISES_L10) {
+    exercises.push(...window.TAP_EXERCISES_L10);
+  }
+  if (lesson.id === 'weather_0' && window.TAP_EXERCISES_L11) {
+    exercises.push(...window.TAP_EXERCISES_L11);
+  }
+  if (lesson.id === 'weather_1' && window.TAP_EXERCISES_L12) {
+    exercises.push(...window.TAP_EXERCISES_L12);
+  }
+  if (lesson.id === 'body_0' && window.TAP_EXERCISES_L13) {
+    exercises.push(...window.TAP_EXERCISES_L13);
+  }
+  if (lesson.id === 'body_1' && window.TAP_EXERCISES_L14) {
+    exercises.push(...window.TAP_EXERCISES_L14);
+  }
+  if (lesson.id === 'actions_0' && window.TAP_EXERCISES_L15) {
+    exercises.push(...window.TAP_EXERCISES_L15);
+  }
+  if (lesson.id === 'actions_1' && window.TAP_EXERCISES_L16) {
+    exercises.push(...window.TAP_EXERCISES_L16);
+  }
+  if (lesson.id === 'travel_0' && window.TAP_EXERCISES_L17) {
+    exercises.push(...window.TAP_EXERCISES_L17);
+  }
+  if (lesson.id === 'travel_1' && window.TAP_EXERCISES_L18) {
+    exercises.push(...window.TAP_EXERCISES_L18);
+  }
+  if (lesson.id === 'shopping_0' && window.TAP_EXERCISES_L19) {
+    exercises.push(...window.TAP_EXERCISES_L19);
+  }
+  if (lesson.id === 'shopping_1' && window.TAP_EXERCISES_L20) {
+    exercises.push(...window.TAP_EXERCISES_L20);
+  }
+  if (lesson.id === 'home_0' && window.TAP_EXERCISES_L21) {
+    exercises.push(...window.TAP_EXERCISES_L21);
+  }
+  if (lesson.id === 'home_1' && window.TAP_EXERCISES_L22) {
+    exercises.push(...window.TAP_EXERCISES_L22);
+  }
+  if (lesson.id === 'clothing_0' && window.TAP_EXERCISES_L23) {
+    exercises.push(...window.TAP_EXERCISES_L23);
+  }
+  if (lesson.id === 'clothing_1' && window.TAP_EXERCISES_L24) {
+    exercises.push(...window.TAP_EXERCISES_L24);
+  }
+  if (lesson.id === 'feelings_0' && window.TAP_EXERCISES_L25) {
+    exercises.push(...window.TAP_EXERCISES_L25);
+  }
+  if (lesson.id === 'feelings_1' && window.TAP_EXERCISES_L26) {
+    exercises.push(...window.TAP_EXERCISES_L26);
+  }
+  if (lesson.id === 'work_0' && window.TAP_EXERCISES_L27) {
+    exercises.push(...window.TAP_EXERCISES_L27);
+  }
+  if (lesson.id === 'work_1' && window.TAP_EXERCISES_L28) {
+    exercises.push(...window.TAP_EXERCISES_L28);
+  }
+  if (lesson.id === 'hobbies_0' && window.TAP_EXERCISES_L29) {
+    exercises.push(...window.TAP_EXERCISES_L29);
+  }
+  if (lesson.id === 'hobbies_1' && window.TAP_EXERCISES_L30) {
+    exercises.push(...window.TAP_EXERCISES_L30);
+  }
+  if (lesson.id === 'polite-phrases_0' && window.TAP_EXERCISES_L31) {
+    exercises.push(...window.TAP_EXERCISES_L31);
+  }
+  if (lesson.id === 'polite-phrases_1' && window.TAP_EXERCISES_L32) {
+    exercises.push(...window.TAP_EXERCISES_L32);
+  }
+  if (lesson.id === 'professional-meetings_0' && window.TAP_EXERCISES_L33) {
+    exercises.push(...window.TAP_EXERCISES_L33);
+  }
+
+  return shuffle(exercises);
+}
+
+/* Duolingo-style "Tap what you hear" — Lesson 1 only for now.
+   Reuses each word's existing example-sentence audio clip (no new audio needed). */
+window.TAP_EXERCISES = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Hello, I am your new neighbor.',
+    correctWords:['Hello,','I','am','your','new','neighbor.'],
+    distractorWords:['friend','please']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We said goodbye at the station.',
+    correctWords:['We','said','goodbye','at','the','station.'],
+    distractorWords:['sorry','thank']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Yes, I can help you tomorrow.',
+    correctWords:['Yes,','I','can','help','you','tomorrow.'],
+    distractorWords:['no','goodbye']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'No, I do not need a bag.',
+    correctWords:['No,','I','do','not','need','a','bag.'],
+    distractorWords:['yes','friend']
+  }
+];
+
+/* "Tap what you hear" — Lesson 2 (please, thank you, friend, sorry) */
+window.TAP_EXERCISES_L2 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Please close the door.',
+    correctWords:['Please','close','the','door.'],
+    distractorWords:['hello','sorry']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Thank you for your advice.',
+    correctWords:['Thank','you','for','your','advice.'],
+    distractorWords:['goodbye','yes']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I met a friend for lunch.',
+    correctWords:['I','met','a','friend','for','lunch.'],
+    distractorWords:['no','please']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I am sorry about the delay.',
+    correctWords:['I','am','sorry','about','the','delay.'],
+    distractorWords:['thank','friend']
+  }
+];
+
+/* "Tap what you hear" — Lesson 3 / Animals Lesson 1 (dog, cat, bird, fish) */
+window.TAP_EXERCISES_L3 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My dog needs a walk.',
+    correctWords:['My','dog','needs','a','walk.'],
+    distractorWords:['cat','fish']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The cat is resting on the chair.',
+    correctWords:['The','cat','is','resting','on','the','chair.'],
+    distractorWords:['dog','bird']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'A bird landed on the fence.',
+    correctWords:['A','bird','landed','on','the','fence.'],
+    distractorWords:['fish','cat']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We saw a fish in the river.',
+    correctWords:['We','saw','a','fish','in','the','river.'],
+    distractorWords:['dog','bird']
+  }
+];
+
+/* "Tap what you hear" — Lesson 4 / Animals Lesson 2 (horse, rabbit, lion, elephant) */
+window.TAP_EXERCISES_L4 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'She learned to ride a horse.',
+    correctWords:['She','learned','to','ride','a','horse.'],
+    distractorWords:['rabbit','lion']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'A rabbit ran across the path.',
+    correctWords:['A','rabbit','ran','across','the','path.'],
+    distractorWords:['horse','elephant']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The lion rested in the shade.',
+    correctWords:['The','lion','rested','in','the','shade.'],
+    distractorWords:['rabbit','horse']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The elephant used its trunk to drink.',
+    correctWords:['The','elephant','used','its','trunk','to','drink.'],
+    distractorWords:['lion','rabbit']
+  }
+];
+
+/* "Tap what you hear" — Lesson 5 / Food & Drink Lesson 1 (apple, bread, water, milk) */
+window.TAP_EXERCISES_L5 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I packed an apple for my snack.',
+    correctWords:['I','packed','an','apple','for','my','snack.'],
+    distractorWords:['bread','milk']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We bought fresh bread at the bakery.',
+    correctWords:['We','bought','fresh','bread','at','the','bakery.'],
+    distractorWords:['apple','water']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I keep water on my desk.',
+    correctWords:['I','keep','water','on','my','desk.'],
+    distractorWords:['milk','bread']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Would you like milk in your tea?',
+    correctWords:['Would','you','like','milk','in','your','tea?'],
+    distractorWords:['water','apple']
+  }
+];
+
+/* "Tap what you hear" — Lesson 6 / Food & Drink Lesson 2 (egg, rice, cheese, coffee) */
+window.TAP_EXERCISES_L6 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I had an egg with toast.',
+    correctWords:['I','had','an','egg','with','toast.'],
+    distractorWords:['rice','coffee']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The rice is ready to serve.',
+    correctWords:['The','rice','is','ready','to','serve.'],
+    distractorWords:['egg','cheese']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'There is cheese in the fridge.',
+    correctWords:['There','is','cheese','in','the','fridge.'],
+    distractorWords:['coffee','rice']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I drink coffee after breakfast.',
+    correctWords:['I','drink','coffee','after','breakfast.'],
+    distractorWords:['cheese','egg']
+  }
+];
+
+/* "Tap what you hear" — Lesson 7 / Family Lesson 1 (mother, father, sister, brother) */
+window.TAP_EXERCISES_L7 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My mother called this morning.',
+    correctWords:['My','mother','called','this','morning.'],
+    distractorWords:['father','sister']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My father lives near the coast.',
+    correctWords:['My','father','lives','near','the','coast.'],
+    distractorWords:['mother','brother']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My sister works at a hospital.',
+    correctWords:['My','sister','works','at','a','hospital.'],
+    distractorWords:['brother','father']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My brother is learning to cook.',
+    correctWords:['My','brother','is','learning','to','cook.'],
+    distractorWords:['sister','mother']
+  }
+];
+
+/* "Tap what you hear" — Lesson 8 / Family Lesson 2 (baby, grandmother, grandfather, cousin) */
+window.TAP_EXERCISES_L8 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The baby is asleep upstairs.',
+    correctWords:['The','baby','is','asleep','upstairs.'],
+    distractorWords:['cousin','grandmother']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My grandmother grows tomatoes.',
+    correctWords:['My','grandmother','grows','tomatoes.'],
+    distractorWords:['grandfather','baby']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My grandfather taught me to bake.',
+    correctWords:['My','grandfather','taught','me','to','bake.'],
+    distractorWords:['grandmother','cousin']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My cousin is staying for the weekend.',
+    correctWords:['My','cousin','is','staying','for','the','weekend.'],
+    distractorWords:['baby','grandfather']
+  }
+];
+
+/* "Tap what you hear" — Lesson 9 / Colors & Numbers Lesson 1 (red, blue, green, yellow) */
+window.TAP_EXERCISES_L9 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I chose the red notebook.',
+    correctWords:['I','chose','the','red','notebook.'],
+    distractorWords:['blue','green']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The kitchen walls are blue.',
+    correctWords:['The','kitchen','walls','are','blue.'],
+    distractorWords:['red','yellow']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'She bought a green scarf.',
+    correctWords:['She','bought','a','green','scarf.'],
+    distractorWords:['yellow','blue']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The yellow bus stopped outside.',
+    correctWords:['The','yellow','bus','stopped','outside.'],
+    distractorWords:['green','red']
+  }
+];
+
+/* "Tap what you hear" — Lesson 10 / Colors & Numbers Lesson 2 (one, two, three, four) */
+window.TAP_EXERCISES_L10 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We have one seat left.',
+    correctWords:['We','have','one','seat','left.'],
+    distractorWords:['two','four']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I need two copies of this form.',
+    correctWords:['I','need','two','copies','of','this','form.'],
+    distractorWords:['three','one']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The journey takes three hours.',
+    correctWords:['The','journey','takes','three','hours.'],
+    distractorWords:['four','two']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'There are four chairs at the table.',
+    correctWords:['There','are','four','chairs','at','the','table.'],
+    distractorWords:['one','three']
+  }
+];
+
+/* "Tap what you hear" — Lesson 11 / Weather & Nature Lesson 1 (sun, rain, snow, wind) */
+window.TAP_EXERCISES_L11 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The sun rose above the hills.',
+    correctWords:['The','sun','rose','above','the','hills.'],
+    distractorWords:['rain','wind']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The rain stopped before lunch.',
+    correctWords:['The','rain','stopped','before','lunch.'],
+    distractorWords:['snow','sun']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'There is snow on the roof.',
+    correctWords:['There','is','snow','on','the','roof.'],
+    distractorWords:['wind','rain']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The wind blew my hat away.',
+    correctWords:['The','wind','blew','my','hat','away.'],
+    distractorWords:['snow','sun']
+  }
+];
+
+/* "Tap what you hear" — Lesson 12 / Weather & Nature Lesson 2 (tree, flower, mountain, ocean) */
+window.TAP_EXERCISES_L12 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We planted a tree by the gate.',
+    correctWords:['We','planted','a','tree','by','the','gate.'],
+    distractorWords:['flower','ocean']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'A flower opened beside the path.',
+    correctWords:['A','flower','opened','beside','the','path.'],
+    distractorWords:['tree','mountain']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The mountain was covered in mist.',
+    correctWords:['The','mountain','was','covered','in','mist.'],
+    distractorWords:['ocean','flower']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Our room overlooks the ocean.',
+    correctWords:['Our','room','overlooks','the','ocean.'],
+    distractorWords:['mountain','tree']
+  }
+];
+
+/* "Tap what you hear" — Lesson 13 / Body & Health Lesson 1 (eye, hand, foot, heart) */
+window.TAP_EXERCISES_L13 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Dust got into my eye.',
+    correctWords:['Dust','got','into','my','eye.'],
+    distractorWords:['hand','foot']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'She held the cup in her hand.',
+    correctWords:['She','held','the','cup','in','her','hand.'],
+    distractorWords:['eye','heart']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My foot hurts after the walk.',
+    correctWords:['My','foot','hurts','after','the','walk.'],
+    distractorWords:['hand','eye']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Exercise helps keep your heart healthy.',
+    correctWords:['Exercise','helps','keep','your','heart','healthy.'],
+    distractorWords:['foot','hand']
+  }
+];
+
+/* "Tap what you hear" — Lesson 14 / Body & Health Lesson 2 (mouth, ear, nose, tooth) */
+window.TAP_EXERCISES_L14 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Rinse your mouth after brushing.',
+    correctWords:['Rinse','your','mouth','after','brushing.'],
+    distractorWords:['ear','nose']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My left ear feels blocked.',
+    correctWords:['My','left','ear','feels','blocked.'],
+    distractorWords:['mouth','tooth']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My nose is cold.',
+    correctWords:['My','nose','is','cold.'],
+    distractorWords:['ear','mouth']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The dentist repaired my tooth.',
+    correctWords:['The','dentist','repaired','my','tooth.'],
+    distractorWords:['nose','ear']
+  }
+];
+
+/* "Tap what you hear" — Lesson 15 / Actions Lesson 1 (run, eat, sleep, swim) */
+window.TAP_EXERCISES_L15 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I run in the park twice a week.',
+    correctWords:['I','run','in','the','park','twice','a','week.'],
+    distractorWords:['eat','swim']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We eat lunch at noon.',
+    correctWords:['We','eat','lunch','at','noon.'],
+    distractorWords:['sleep','run']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I sleep better in a quiet room.',
+    correctWords:['I','sleep','better','in','a','quiet','room.'],
+    distractorWords:['swim','eat']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Can you swim across the pool?',
+    correctWords:['Can','you','swim','across','the','pool?'],
+    distractorWords:['run','sleep']
+  }
+];
+
+/* "Tap what you hear" — Lesson 16 / Actions Lesson 2 (read, write, drive, fly) */
+window.TAP_EXERCISES_L16 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I read the news on the train.',
+    correctWords:['I','read','the','news','on','the','train.'],
+    distractorWords:['write','drive']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Please write your name here.',
+    correctWords:['Please','write','your','name','here.'],
+    distractorWords:['read','fly']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I drive to the office on Mondays.',
+    correctWords:['I','drive','to','the','office','on','Mondays.'],
+    distractorWords:['fly','write']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We fly to Madrid tomorrow.',
+    correctWords:['We','fly','to','Madrid','tomorrow.'],
+    distractorWords:['drive','read']
+  }
+];
+
+/* "Tap what you hear" — Lesson 17 / Travel Lesson 1 (passport, ticket, luggage, airport) */
+window.TAP_EXERCISES_L17 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Keep your passport in a safe place.',
+    correctWords:['Keep','your','passport','in','a','safe','place.'],
+    distractorWords:['ticket','luggage']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I bought a ticket to the concert.',
+    correctWords:['I','bought','a','ticket','to','the','concert.'],
+    distractorWords:['passport','airport']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Our luggage is in the car.',
+    correctWords:['Our','luggage','is','in','the','car.'],
+    distractorWords:['airport','ticket']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Please meet me at the airport.',
+    correctWords:['Please','meet','me','at','the','airport.'],
+    distractorWords:['luggage','passport']
+  }
+];
+
+/* "Tap what you hear" — Lesson 18 / Travel Lesson 2 (hotel, station, map, reservation) */
+window.TAP_EXERCISES_L18 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The hotel serves breakfast until ten.',
+    correctWords:['The','hotel','serves','breakfast','until','ten.'],
+    distractorWords:['station','map']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The station is near my office.',
+    correctWords:['The','station','is','near','my','office.'],
+    distractorWords:['hotel','reservation']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Check the map before we turn.',
+    correctWords:['Check','the','map','before','we','turn.'],
+    distractorWords:['reservation','station']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I have a reservation for two people.',
+    correctWords:['I','have','a','reservation','for','two','people.'],
+    distractorWords:['map','hotel']
+  }
+];
+
+/* "Tap what you hear" — Lesson 19 / Shopping Lesson 1 (price, receipt, cash, card) */
+window.TAP_EXERCISES_L19 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The price includes delivery.',
+    correctWords:['The','price','includes','delivery.'],
+    distractorWords:['cash','card']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I need the receipt to return this lamp.',
+    correctWords:['I','need','the','receipt','to','return','this','lamp.'],
+    distractorWords:['price','cash']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Do you accept cash?',
+    correctWords:['Do','you','accept','cash?'],
+    distractorWords:['card','receipt']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Can I pay by card?',
+    correctWords:['Can','I','pay','by','card?'],
+    distractorWords:['cash','price']
+  }
+];
+
+/* "Tap what you hear" — Lesson 20 / Shopping Lesson 2 (basket, discount, size, refund) */
+window.TAP_EXERCISES_L20 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Put the oranges in the basket.',
+    correctWords:['Put','the','oranges','in','the','basket.'],
+    distractorWords:['discount','refund']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The shop offers a discount to students.',
+    correctWords:['The','shop','offers','a','discount','to','students.'],
+    distractorWords:['basket','size']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Do you have this shirt in my size?',
+    correctWords:['Do','you','have','this','shirt','in','my','size?'],
+    distractorWords:['refund','discount']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The store gave me a refund.',
+    correctWords:['The','store','gave','me','a','refund.'],
+    distractorWords:['size','basket']
+  }
+];
+
+/* "Tap what you hear" — Lesson 21 / At Home Lesson 1 (kitchen, bedroom, bathroom, window) */
+window.TAP_EXERCISES_L21 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Dinner is ready in the kitchen.',
+    correctWords:['Dinner','is','ready','in','the','kitchen.'],
+    distractorWords:['bedroom','window']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The bedroom has a large window.',
+    correctWords:['The','bedroom','has','a','large','window.'],
+    distractorWords:['kitchen','bathroom']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The bathroom is at the end of the hall.',
+    correctWords:['The','bathroom','is','at','the','end','of','the','hall.'],
+    distractorWords:['window','bedroom']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Please shut the window before you leave.',
+    correctWords:['Please','shut','the','window','before','you','leave.'],
+    distractorWords:['bathroom','kitchen']
+  }
+];
+
+/* "Tap what you hear" — Lesson 22 / At Home Lesson 2 (door, key, towel, blanket) */
+window.TAP_EXERCISES_L22 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Someone is knocking on the door.',
+    correctWords:['Someone','is','knocking','on','the','door.'],
+    distractorWords:['key','towel']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I keep a spare key with my neighbor.',
+    correctWords:['I','keep','a','spare','key','with','my','neighbor.'],
+    distractorWords:['door','blanket']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'There is a fresh towel by the sink.',
+    correctWords:['There','is','a','fresh','towel','by','the','sink.'],
+    distractorWords:['blanket','key']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I put a blanket over my legs.',
+    correctWords:['I','put','a','blanket','over','my','legs.'],
+    distractorWords:['towel','door']
+  }
+];
+
+/* "Tap what you hear" — Lesson 23 / Clothing Lesson 1 (shirt, trousers, jacket, coat) */
+window.TAP_EXERCISES_L23 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'He wore a clean shirt to the interview.',
+    correctWords:['He','wore','a','clean','shirt','to','the','interview.'],
+    distractorWords:['jacket','coat']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'These trousers are too long.',
+    correctWords:['These','trousers','are','too','long.'],
+    distractorWords:['shirt','coat']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Take a jacket for the cool evening.',
+    correctWords:['Take','a','jacket','for','the','cool','evening.'],
+    distractorWords:['coat','trousers']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Hang your coat by the door.',
+    correctWords:['Hang','your','coat','by','the','door.'],
+    distractorWords:['jacket','shirt']
+  }
+];
+
+/* "Tap what you hear" — Lesson 24 / Clothing Lesson 2 (shoes, socks, dress, hat) */
+window.TAP_EXERCISES_L24 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'These shoes are good for walking.',
+    correctWords:['These','shoes','are','good','for','walking.'],
+    distractorWords:['socks','hat']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I packed extra socks for the trip.',
+    correctWords:['I','packed','extra','socks','for','the','trip.'],
+    distractorWords:['shoes','dress']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'She chose a dress for the party.',
+    correctWords:['She','chose','a','dress','for','the','party.'],
+    distractorWords:['hat','socks']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Wear a hat when you work outside.',
+    correctWords:['Wear','a','hat','when','you','work','outside.'],
+    distractorWords:['dress','shoes']
+  }
+];
+
+/* "Tap what you hear" — Lesson 25 / Feelings Lesson 1 (happy, sad, tired, worried) */
+window.TAP_EXERCISES_L25 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I am happy with my new apartment.',
+    correctWords:['I','am','happy','with','my','new','apartment.'],
+    distractorWords:['sad','tired']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I felt sad when my friend moved away.',
+    correctWords:['I','felt','sad','when','my','friend','moved','away.'],
+    distractorWords:['happy','worried']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I am tired after the journey.',
+    correctWords:['I','am','tired','after','the','journey.'],
+    distractorWords:['worried','sad']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'She is worried about her exam.',
+    correctWords:['She','is','worried','about','her','exam.'],
+    distractorWords:['tired','happy']
+  }
+];
+
+/* "Tap what you hear" — Lesson 26 / Feelings Lesson 2 (calm, excited, proud, lonely) */
+window.TAP_EXERCISES_L26 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'His calm voice helped me relax.',
+    correctWords:['His','calm','voice','helped','me','relax.'],
+    distractorWords:['excited','proud']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We are excited about the trip.',
+    correctWords:['We','are','excited','about','the','trip.'],
+    distractorWords:['calm','lonely']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I am proud of my progress.',
+    correctWords:['I','am','proud','of','my','progress.'],
+    distractorWords:['lonely','excited']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I felt lonely after moving to a new city.',
+    correctWords:['I','felt','lonely','after','moving','to','a','new','city.'],
+    distractorWords:['proud','calm']
+  }
+];
+
+/* "Tap what you hear" — Lesson 27 / Work Lesson 1 (meeting, email, deadline, project) */
+window.TAP_EXERCISES_L27 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The meeting starts at nine.',
+    correctWords:['The','meeting','starts','at','nine.'],
+    distractorWords:['email','project']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Please send me an email with the details.',
+    correctWords:['Please','send','me','an','email','with','the','details.'],
+    distractorWords:['meeting','deadline']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The deadline for the report is Friday.',
+    correctWords:['The','deadline','for','the','report','is','Friday.'],
+    distractorWords:['project','email']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Our project will take six weeks.',
+    correctWords:['Our','project','will','take','six','weeks.'],
+    distractorWords:['deadline','meeting']
+  }
+];
+
+/* "Tap what you hear" — Lesson 28 / Work Lesson 2 (manager, colleague, salary, break) */
+window.TAP_EXERCISES_L28 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Ask your manager to approve the request.',
+    correctWords:['Ask','your','manager','to','approve','the','request.'],
+    distractorWords:['colleague','salary']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'My colleague helped me prepare the presentation.',
+    correctWords:['My','colleague','helped','me','prepare','the','presentation.'],
+    distractorWords:['manager','break']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'The job offers a higher salary.',
+    correctWords:['The','job','offers','a','higher','salary.'],
+    distractorWords:['break','colleague']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Let us take a break after this task.',
+    correctWords:['Let','us','take','a','break','after','this','task.'],
+    distractorWords:['salary','manager']
+  }
+];
+
+/* "Tap what you hear" — Lesson 29 / Free Time Lesson 1 (music, painting, gardening, cooking) */
+window.TAP_EXERCISES_L29 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I listen to music while cooking.',
+    correctWords:['I','listen','to','music','while','cooking.'],
+    distractorWords:['painting','gardening']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Painting helps me relax on weekends.',
+    correctWords:['Painting','helps','me','relax','on','weekends.'],
+    distractorWords:['music','cooking']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'I enjoy gardening in the spring.',
+    correctWords:['I','enjoy','gardening','in','the','spring.'],
+    distractorWords:['cooking','painting']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Cooking for friends is my favorite hobby.',
+    correctWords:['Cooking','for','friends','is','my','favorite','hobby.'],
+    distractorWords:['gardening','music']
+  }
+];
+
+/* "Tap what you hear" — Lesson 30 / Free Time Lesson 2 (photography, hiking, dance, chess) */
+window.TAP_EXERCISES_L30 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Photography helps me notice small details.',
+    correctWords:['Photography','helps','me','notice','small','details.'],
+    distractorWords:['hiking','dance']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We go hiking when the weather is dry.',
+    correctWords:['We','go','hiking','when','the','weather','is','dry.'],
+    distractorWords:['chess','photography']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We like to dance at parties.',
+    correctWords:['We','like','to','dance','at','parties.'],
+    distractorWords:['chess','hiking']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'We play chess after dinner.',
+    correctWords:['We','play','chess','after','dinner.'],
+    distractorWords:['dance','photography']
+  }
+];
+
+/* "Tap what you hear" — Lesson 31 / Polite Conversation Lesson 1 (excuse me, you're welcome, may I, could you) */
+window.TAP_EXERCISES_L31 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Excuse me, is this seat free?',
+    correctWords:['Excuse','me,','is','this','seat','free?'],
+    distractorWords:['welcome','phone?']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'"You\'re welcome," I said after she thanked me.',
+    correctWords:['"You\'re','welcome,"','I','said','after','she','thanked','me.'],
+    distractorWords:['Excuse','slowly?']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'May I use your phone?',
+    correctWords:['May','I','use','your','phone?'],
+    distractorWords:['welcome','Could']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Could you speak more slowly?',
+    correctWords:['Could','you','speak','more','slowly?'],
+    distractorWords:['May','Excuse']
+  }
+];
+
+/* "Tap what you hear" — Lesson 32 / Polite Conversation Lesson 2 (after you, no problem, of course, take care) */
+window.TAP_EXERCISES_L32 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'After you, please; I can wait.',
+    correctWords:['After','you,','please;','I','can','wait.'],
+    distractorWords:['problem,','course,']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'No problem, I can change the appointment.',
+    correctWords:['No','problem,','I','can','change','the','appointment.'],
+    distractorWords:['After','care,']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Of course, you can join us for lunch.',
+    correctWords:['Of','course,','you','can','join','us','for','lunch.'],
+    distractorWords:['No','After']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Take care, and have a safe journey.',
+    correctWords:['Take','care,','and','have','a','safe','journey.'],
+    distractorWords:['Of','No']
+  }
+];
+
+/* "Tap what you hear" — Lesson 33 / Meetings & Clear Communication Lesson 1 (agenda, clarify, recap, action item) */
+window.TAP_EXERCISES_L33 = [
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Please share the agenda before our planning meeting so everyone can prepare.',
+    correctWords:['Please','share','the','agenda','before','our','planning','meeting','so','everyone','can','prepare.'],
+    distractorWords:['clarify','recap']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Could you clarify whether the deadline applies to the design or the finished feature?',
+    correctWords:['Could','you','clarify','whether','the','deadline','applies','to','the','design','or','the','finished','feature?'],
+    distractorWords:['agenda','recap']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Let me recap the decisions before we move to the next topic.',
+    correctWords:['Let','me','recap','the','decisions','before','we','move','to','the','next','topic.'],
+    distractorWords:['clarify','agenda']
+  },
+  {
+    type:'tap_what_you_hear', prompt:'Tap what you hear',
+    speakText:'Our first action item is to ask five customers to test the new search tool.',
+    correctWords:['Our','first','action','item','is','to','ask','five','customers','to','test','the','new','search','tool.'],
+    distractorWords:['recap','clarify']
+  }
+];
+
+/* Duolingo-style "Complete the chat" — Lesson 1 only for now */
+window.CHAT_EXERCISES = [
+  {
+    type:'complete_chat', prompt:'Complete the chat',
+    avatarA:'🧑‍🦱', avatarB:'🙂',
+    line:"Hello! I'm Alex. Nice to meet you.",
+    correct:'Hello! Nice to meet you too.',
+    options: shuffle2(['No, thank you, I am full.', 'Hello! Nice to meet you too.'])
+  },
+  {
+    type:'complete_chat', prompt:'Complete the chat',
+    avatarA:'👵', avatarB:'🙂',
+    line:'I need to go now. See you later!',
+    correct:'Goodbye! I will see you soon.',
+    options: shuffle2(['Goodbye! I will see you soon.', 'Yes, I would love to come.'])
+  },
+  {
+    type:'complete_chat', prompt:'Complete the chat',
+    avatarA:'🧑', avatarB:'🙂',
+    line:'Can you help me carry this bag?',
+    correct:'Yes, I can help you.',
+    options: shuffle2(['Goodbye! I will see you soon.', 'Yes, I can help you.'])
+  },
+  {
+    type:'complete_chat', prompt:'Complete the chat',
+    avatarA:'👩', avatarB:'🙂',
+    line:'Would you like more coffee?',
+    correct:'No, thank you, I am full.',
+    options: shuffle2(['No, thank you, I am full.', 'Hello! Nice to meet you too.'])
+  }
+];
+function shuffle2(arr){ return Math.random() < 0.5 ? arr : [arr[1], arr[0]]; }
+
+/* =========================================================
+   State
+   ========================================================= */
+let currentLesson = null;
+let currentExercises = [];
+let currentIndex = 0;
+let hearts = 5;
+let mistakes = 0;
+let selectedAnswer = null;
+let answered = false;
+let lessonFinished = false;
+
+/* =========================================================
+   Path screen rendering
+   ========================================================= */
+function isLessonUnlocked(index){
+  if (index === 0 || index === 32) return true;
+  return !!progress.completed[LESSONS[index-1].id];
+}
+
+let selectedTrack = localStorage.getItem('cfs_english_track') === 'professional' ? 'professional' : 'foundations';
+function setTrack(track){
+  stopSpeech();
+  selectedTrack = track;
+  localStorage.setItem('cfs_english_track',track);
+  renderPath();
+  document.getElementById('pathScreen').scrollTop = 0;
+}
+
+function renderPath(){
+  renderTopbar();
+  const container = document.getElementById('pathScreen');
+  let html = `<section class="course-intro"><p class="eyebrow">AMERICAN ENGLISH · DAILY PRACTICE</p>
+    <h1>Speak with confidence.</h1><p>Real words. Clear sentences. Communication that works.</p>
+    <div class="course-summary">${LESSONS.length} lessons · ${UNITS.flatMap(unit=>unit.words).length} words & phrases · 6 challenge types</div>
+    <div class="track-switch" aria-label="Course tracks">
+      <button onclick="setTrack('foundations')" aria-pressed="${selectedTrack === 'foundations'}">Everyday English</button>
+      <button onclick="setTrack('professional')" aria-pressed="${selectedTrack === 'professional'}">Professional English</button>
+    </div><p class="save-note">Progress stays in this browser on this device. Both tracks start unlocked. Listen & learn is always open.</p>
+    <details class="practice-help"><summary>How to practice & test sound</summary>
+      <ol><li>Choose Everyday or Professional English. Open any unit with Listen & learn.</li>
+      <li>Tap the word, meaning, phrase, example, or usage tip to hear that text.</li>
+      <li>Try Read this card, Practice slowly, Read whole unit, and Stop voice.</li>
+      <li>Open the first green lesson. Listen, choose an answer, and tap Check. Continue after reading or hearing the explanation.</li>
+      <li>Complete a lesson to earn XP and unlock the next one. Five mistakes end a round; Practice again restores five hearts.</li>
+      <li>On iPhone, turn up media volume and tap a speaker first. If audio is blocked, tap again. Neural voice needs an internet connection; Device voice uses your phone.</li>
+      <li>Return tomorrow to build your streak. Reopen in the same browser to keep your progress.</li></ol>
+    </details></section>`;
+  let lastUnit = null;
+  LESSONS.forEach((lesson, i) => {
+    if((i >= 32) !== (selectedTrack === 'professional')) return;
+    if (lesson.unitId !== lastUnit) {
+      if (lastUnit !== null) html += '</div>';
+      const unitIndex = UNITS.findIndex(unit => unit.id === lesson.unitId);
+      html += `<div class="unit-header"><h2>${lesson.unitTitle}</h2><p>${lesson.unitSubtitle}</p>
+        <button class="study-btn" onclick="openStudy(${unitIndex})">🎧 Listen & learn · ${UNITS[unitIndex].words.length} words and phrases</button></div>`;
+      html += '<div class="path-nodes">';
+      lastUnit = lesson.unitId;
+    }
+    const unlocked = isLessonUnlocked(i);
+    const completed = !!progress.completed[lesson.id];
+    const cls = completed ? 'completed' : (unlocked ? 'unlocked' : 'locked');
+    const icon = completed ? '★' : (unlocked ? '▶' : '🔒');
+    html += `
+      <div class="node-wrap">
+        <button class="node ${cls}" aria-label="${lesson.unitTitle}, ${lesson.lessonLabel}${completed ? ', completed' : ''}" ${unlocked ? `onclick="startLesson(${i})"` : 'disabled'}>${icon}</button>
+        <div class="node-label">${lesson.unitTitle} · ${lesson.lessonLabel}</div>
+      </div>
+    `;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+/* =========================================================
+   Lesson flow
+   ========================================================= */
+function startLesson(index){
+  stopSpeech();
+  currentLesson = LESSONS[index];
+  currentExercises = buildExercisesForLesson(currentLesson);
+  currentIndex = 0;
+  hearts = 5;
+  mistakes = 0;
+  selectedAnswer = null;
+  lessonFinished = false;
+
+  document.getElementById('pathScreen').classList.add('hidden');
+  document.getElementById('studyScreen').classList.add('hidden');
+  document.getElementById('completeScreen').classList.add('hidden');
+  document.getElementById('outOfHeartsScreen').classList.add('hidden');
+  document.getElementById('lessonScreen').classList.remove('hidden');
+
+  renderHearts();
+  renderExercise();
+}
+
+function retryLesson(){
+  const idx = LESSONS.indexOf(currentLesson);
+  document.getElementById('outOfHeartsScreen').classList.add('hidden');
+  startLesson(idx);
+}
+
+function exitLesson(){
+  document.getElementById('lessonScreen').classList.add('hidden');
+  document.getElementById('feedbackBanner').classList.remove('show');
+  backToPath();
+}
+
+function backToPath(){
+  stopSpeech();
+  document.getElementById('feedbackBanner').classList.remove('show');
+  document.getElementById('studyScreen').classList.add('hidden');
+  document.getElementById('lessonScreen').classList.add('hidden');
+  document.getElementById('completeScreen').classList.add('hidden');
+  document.getElementById('outOfHeartsScreen').classList.add('hidden');
+  document.getElementById('pathScreen').classList.remove('hidden');
+  renderPath();
+}
+
+function renderHearts(){
+  document.getElementById('heartsCount').textContent = hearts;
+}
+
+function renderExercise(){
+  stopSpeech();
+  answered = false;
+  selectedAnswer = null;
+  document.getElementById('feedbackBanner').classList.remove('show');
+  const ex = currentExercises[currentIndex];
+  const progressPct = (currentIndex / currentExercises.length) * 100;
+  document.getElementById('lessonProgressFill').style.width = progressPct + '%';
+
+  const area = document.getElementById('exerciseArea');
+  let html = `<div class="prompt">${ex.prompt}</div>`;
+
+  if (ex.type === 'pick_image' || ex.type === 'listen_pick_image') {
+    if (ex.type === 'listen_pick_image') {
+      html += `<div class="feedback-audio prompt-audio"><button class="audio-btn" onclick="speak(currentExercises[currentIndex].speakText)">🔊 Hear word</button>
+        <button class="audio-btn" onclick="speakSequence([currentExercises[currentIndex].speakText],true)">🐢 Hear slowly</button></div>`;
+    } else {
+      html += `<button class="replay-btn" onclick="readExercise()" aria-label="Read instructions">🔊</button>`;
+    }
+    html += '<div class="image-grid">';
+    ex.options.forEach(opt => {
+      html += `<button class="image-card" aria-label="Picture ${ex.options.indexOf(opt) + 1}" data-value="${escAttr(opt.w)}" onclick="selectOption(this,'${escJs(opt.w)}')">
+        <div>${opt.emoji}</div>
+      </button>`;
+    });
+    html += '</div>';
+  } else if (['pick_word_for_image','listen_sentence','phrase_meaning'].includes(ex.type)) {
+    if(ex.type === 'pick_word_for_image') html += `<div class="big-emoji">${ex.emoji}</div>`;
+    if(ex.type === 'phrase_meaning') html += `<button class="replay-btn" onclick="speak(currentExercises[currentIndex].meaning)" aria-label="Hear meaning">🔊</button><div class="sentence-box">${escapeHtml(ex.meaning)}</div>`;
+    if(ex.type === 'listen_sentence') html += `<button class="replay-btn" onclick="speak(currentExercises[currentIndex].speakText)" aria-label="Hear sentence">🔊</button>`;
+    html += '<div class="word-options">';
+    ex.options.forEach((opt,i) => {
+      html += `<button class="word-option" data-value="${escAttr(opt)}" onclick="selectOption(this,'${escJs(opt)}')"><span class="opt-num">${i+1}</span>${escapeHtml(opt)}</button>`;
+    });
+    html += '</div>';
+  } else if (ex.type === 'complete_sentence') {
+    const parts = ex.sentence.split('{blank}');
+    html += `<div class="sentence-box">${parts[0]}<span class="sentence-blank" id="blankSlot">_____</span>${parts[1]||''}</div>`;
+    html += '<div class="word-bank">';
+    ex.options.forEach(opt => {
+      html += `<button class="word-chip" data-value="${escAttr(opt)}" onclick="selectOption(this,'${escJs(opt)}')">${escapeHtml(opt)}</button>`;
+    });
+    html += '</div>';
+  } else if (ex.type === 'complete_chat') {
+    html += `<div class="chat-row chat-row-a">
+        <div class="chat-avatar">${ex.avatarA}</div>
+        <button class="chat-bubble" onclick="speak(currentExercises[currentIndex].line)">🔊 ${escapeHtml(ex.line)}</button>
+      </div>
+      <div class="chat-row chat-row-b">
+        <div class="chat-bubble chat-bubble-blank" id="chatBlank">_____</div>
+        <div class="chat-avatar">${ex.avatarB}</div>
+      </div>`;
+    html += '<div class="word-options">';
+    ex.options.forEach((opt,i) => {
+      html += `<button class="word-option" data-value="${escAttr(opt)}" onclick="selectOption(this,'${escJs(opt)}')"><span class="opt-num">${i+1}</span>${escapeHtml(opt)}</button>`;
+    });
+    html += '</div>';
+  } else if (ex.type === 'tap_what_you_hear') {
+    tapTiles = shuffle([...ex.correctWords, ...ex.distractorWords]);
+    tapPlaced = [];
+    html += `<div class="tap-controls">
+        <button class="tap-speaker" onclick="speak(currentExercises[currentIndex].speakText)" aria-label="Listen">🔊</button>
+        <button class="tap-speaker slow" onclick="speakSequence([currentExercises[currentIndex].speakText],true)" aria-label="Listen slowly">🐢</button>
+      </div>
+      <div class="tap-built" id="tapBuilt"></div>
+      <div class="tap-bank" id="tapBank">`;
+    tapTiles.forEach((w,i) => {
+      html += `<button class="tap-tile" id="tapTile${i}" onclick="tapBankClick(${i})">${escapeHtml(w)}</button>`;
+    });
+    html += '</div>';
+  }
+
+  area.innerHTML = html;
+
+  area.scrollTop = 0;
+  if(narrationOn){
+    readExercise();
+  }
+
+  updateCheckButton();
+}
+
+function escJs(s){ return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+function escAttr(s){ return escapeHtml(s); }
+
+function readExercise(){
+  const ex = currentExercises[currentIndex];
+  const texts = [ex.prompt];
+  if(ex.speakText) texts.push(ex.speakText);
+  if(ex.meaning) texts.push(ex.meaning);
+  if(ex.sentence) texts.push(ex.sentence.replace('{blank}', 'blank'));
+  if(ex.line) texts.push(ex.line);
+  speakSequence(texts);
+}
+
+function skipExercise(){
+  if(answered) return;
+  stopSpeech();
+  currentIndex++;
+  if (currentIndex >= currentExercises.length) {
+    finishLesson();
+  } else {
+    renderExercise();
+  }
+}
+
+function selectOption(el, value){
+  if(answered) return;
+  const ex = currentExercises[currentIndex];
+  const siblings = el.parentElement.querySelectorAll('[data-value]');
+  siblings.forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAnswer = value;
+  if(!['pick_image','listen_pick_image'].includes(ex.type)) speak(value);
+
+  if (ex.type === 'complete_sentence') {
+    const blank = document.getElementById('blankSlot');
+    if (blank) blank.textContent = value;
+  }
+  if (ex.type === 'complete_chat') {
+    const blank = document.getElementById('chatBlank');
+    if (blank) { blank.textContent = value; blank.classList.add('filled'); }
+  }
+  updateCheckButton();
+}
+
+/* ---- Tap what you hear ---- */
+let tapTiles = [];
+let tapPlaced = [];
+function renderTapBuilt(){
+  const built = document.getElementById('tapBuilt');
+  if(!built) return;
+  built.innerHTML = tapPlaced.map((idx,pos) => `<button class="tap-tile" onclick="tapBuiltClick(${pos})">${escapeHtml(tapTiles[idx])}</button>`).join('');
+}
+function tapBankClick(i){
+  if(answered || tapPlaced.includes(i)) return;
+  tapPlaced.push(i);
+  const tile = document.getElementById('tapTile'+i);
+  if(tile) tile.classList.add('placed');
+  renderTapBuilt();
+  selectedAnswer = tapPlaced.length ? 'placed' : null;
+  updateCheckButton();
+}
+function tapBuiltClick(pos){
+  if(answered) return;
+  const idx = tapPlaced[pos];
+  tapPlaced.splice(pos,1);
+  const tile = document.getElementById('tapTile'+idx);
+  if(tile) tile.classList.remove('placed');
+  renderTapBuilt();
+  selectedAnswer = tapPlaced.length ? 'placed' : null;
+  updateCheckButton();
+}
+
+function updateCheckButton(){
+  const btn = document.getElementById('checkBtn');
+  btn.disabled = selectedAnswer === null || answered;
+  if (selectedAnswer !== null) {
+    btn.classList.add('active');
+  } else {
+    btn.classList.remove('active');
+  }
+}
+
+function checkAnswer(){
+  if (selectedAnswer === null || answered) return;
+  answered = true;
+  updateCheckButton();
+  stopSpeech();
+  const ex = currentExercises[currentIndex];
+
+  const banner = document.getElementById('feedbackBanner');
+  const title = document.getElementById('feedbackTitle');
+  const sub = document.getElementById('feedbackSub');
+  const icon = document.getElementById('feedbackIcon');
+  const praiseWords = ['Great job!','Nice job!','Excellent!','Awesome!'];
+
+  if (ex.type === 'tap_what_you_hear') {
+    const builtText = tapPlaced.map(i => tapTiles[i]).join(' ');
+    const correct = builtText === ex.correctWords.join(' ');
+    if (correct) {
+      banner.className = 'feedback-banner ok show';
+      title.textContent = praiseWords[Math.floor(Math.random() * praiseWords.length)];
+      icon.textContent = '✓';
+      sub.textContent = '';
+    } else {
+      mistakes++;
+      hearts = Math.max(0, hearts - 1);
+      renderHearts();
+      banner.className = 'feedback-banner bad show';
+      title.textContent = 'Incorrect';
+      icon.textContent = '✕';
+      sub.textContent = `Correct answer: ${ex.correctWords.join(' ')}`;
+    }
+    if(narrationOn) readFeedback();
+    return;
+  }
+
+  const correct = selectedAnswer === ex.correct;
+
+  const area = document.getElementById('exerciseArea');
+  const options = area.querySelectorAll('[data-value]');
+  options.forEach(opt => {
+    const val = opt.getAttribute('data-value');
+    if (val === ex.correct) opt.classList.add('correct');
+    else if (val === selectedAnswer && !correct) opt.classList.add('wrong');
+  });
+
+  if (correct) {
+    banner.className = 'feedback-banner ok show';
+    title.textContent = praiseWords[Math.floor(Math.random() * praiseWords.length)];
+    icon.textContent = '✓';
+  } else {
+    mistakes++;
+    hearts = Math.max(0, hearts - 1);
+    renderHearts();
+    banner.className = 'feedback-banner bad show';
+    title.textContent = 'Incorrect';
+    icon.textContent = '✕';
+  }
+
+  if (ex.type === 'complete_chat') {
+    sub.textContent = correct ? '' : `Correct answer: ${ex.correct}`;
+  } else {
+    const details = WORD_DETAILS[ex.correct];
+    const completedSentence = ex.sentence ? ` Complete sentence: ${ex.sentence.replace('{blank}', ex.correct)}` : '';
+    sub.textContent = `${ex.correct}: ${details.definition} Phrase: ${details.phrase}. Example: ${details.example} ${details.note}${completedSentence}`;
+  }
+  if(narrationOn) readFeedback();
+}
+
+function readFeedback(slow = slowVoice){
+  const ex = currentExercises[currentIndex];
+  if (ex.type === 'tap_what_you_hear') {
+    const builtText = tapPlaced.map(i => tapTiles[i]).join(' ');
+    const correct = builtText === ex.correctWords.join(' ');
+    speakSequence([correct ? 'Well done!' : 'Let us practice. Listen again and try the correct response.', ex.speakText], slow);
+    return;
+  }
+  const correct = selectedAnswer === ex.correct;
+  if (ex.type === 'complete_chat') {
+    speakSequence([correct ? 'Well done!' : 'Let us practice. Listen again and try the correct response.', ex.correct], slow);
+    return;
+  }
+  const details = WORD_DETAILS[ex.correct];
+  const texts = [correct ? 'Well done! ' + ex.correct + '.' : 'Let us practice. The correct answer is ' + ex.correct + '.',
+    details.definition, 'A useful phrase: ' + details.phrase + '.', details.example, details.note];
+  if(ex.sentence) texts.push('The complete sentence is: ' + ex.sentence.replace('{blank}', ex.correct));
+  speakSequence(texts, slow);
+}
+
+function nextExercise(){
+  if(!answered || lessonFinished) return;
+  stopSpeech();
+  document.getElementById('feedbackBanner').classList.remove('show');
+
+  if (hearts <= 0) {
+    document.getElementById('lessonScreen').classList.add('hidden');
+    document.getElementById('outOfHeartsScreen').classList.remove('hidden');
+    if(narrationOn) speak('Keep going! Mistakes help us learn. Try Listen and learn to practice each word, then try the lesson again.');
+    return;
+  }
+
+  currentIndex++;
+  if (currentIndex >= currentExercises.length) {
+    finishLesson();
+  } else {
+    renderExercise();
+  }
+}
+
+function finishLesson(){
+  if(lessonFinished) return;
+  lessonFinished = true;
+  document.getElementById('lessonProgressFill').style.width = '100%';
+  const total = currentExercises.length;
+  const correct = total - mistakes;
+  const accuracy = Math.round((correct / total) * 100);
+  const baseXp = 10;
+  const perfectBonus = mistakes === 0 ? 5 : 0;
+  const earnedXp = baseXp + perfectBonus;
+
+  progress.completed[currentLesson.id] = true;
+  progress.xp += earnedXp;
+  updateStreakOnComplete();
+  saveProgress(progress);
+
+  document.getElementById('finalXp').textContent = '+' + earnedXp;
+  document.getElementById('finalAcc').textContent = accuracy + '%';
+
+  document.getElementById('lessonScreen').classList.add('hidden');
+  document.getElementById('completeScreen').classList.remove('hidden');
+  renderTopbar();
+  if(narrationOn) speakSequence(['Lesson complete! Well done. Keep practicing a little every day.', `You earned ${earnedXp} experience points.`, `Your accuracy is ${accuracy} percent.`]);
+}
+
+/* =========================================================
+   Init
+   ========================================================= */
+renderVoiceControls();
+renderPath();
+window.addEventListener('beforeunload', stopSpeech);
+window.addEventListener('pagehide', stopSpeech);
+document.addEventListener('visibilitychange', () => { if(document.hidden) stopSpeech(); });
+</script>
+</body>
+</html>

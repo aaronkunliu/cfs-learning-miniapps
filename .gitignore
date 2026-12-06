@@ -1,0 +1,10 @@
+*.bak
+*.bak*
+bak_*
+*.pre-*
+*.swp
+*.swo
+*~
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Stocks for the Long Run</title>
+<style>
+  :root{
+    --bg:#131f24; --panel:#1f2c34; --line:#37464f; --ink:#fff; --sub:#92a0a8;
+    --green:#58cc02; --greendark:#4caf00; --red:#ff4b4b; --blue:#1cb0f6; --gold:#ffc800;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;}
+  body{display:flex;flex-direction:column;min-height:100vh;}
+
+  .topbar{display:flex;flex-direction:column;gap:4px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;}
+  .topbar .row{display:flex;align-items:center;gap:14px;}
+  .xbtn{background:none;border:none;color:#4b565c;font-size:26px;cursor:pointer;line-height:1;padding:4px;}
+  .barwrap{flex:1;height:16px;background:#3a464d;border-radius:8px;overflow:hidden;position:relative;}
+  .barfill{height:100%;background:var(--green);border-radius:8px;transition:width .35s ease,background .25s ease;width:0%;}
+  .barfill.hot{background:var(--gold);}
+  .hearts{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px;color:var(--red);white-space:nowrap;}
+  .streaklabel{align-self:center;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--green);height:14px;}
+  .streaklabel.hot{color:var(--gold);}
+
+  main{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 20px 10px;max-width:560px;margin:0 auto;width:100%;}
+  h1.qtitle{font-size:20px;font-weight:800;align-self:flex-start;margin:4px 0 22px;}
+
+  .bubblerow{display:flex;align-items:flex-start;gap:10px;width:100%;margin-bottom:18px;}
+  .bubblerow.right{flex-direction:row-reverse;}
+  .avatar{width:56px;height:56px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:28px;}
+  .avatar.a1{background:#8b5e3c;}
+  .avatar.a2{background:#f4b183;}
+  .bubble{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px;min-height:24px;position:relative;}
+  .bubble.blank{min-width:150px;min-height:24px;color:transparent;border-style:dashed;}
+  .speaker{background:none;border:none;color:var(--blue);font-size:18px;cursor:pointer;flex:0 0 auto;}
+  .speakerbig{width:64px;height:64px;border-radius:16px;background:var(--blue);border:none;color:#0b2330;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+  .options{width:100%;display:flex;flex-direction:column;gap:12px;margin-top:4px;}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;}
+  .opt .num{width:26px;height:26px;border-radius:6px;border:2px solid #4b565c;color:#4b565c;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .opt.selected{border-color:var(--blue);background:#1a3a4a;}
+  .opt.selected .num{border-color:var(--blue);color:var(--blue);background:#0f2733;}
+  .opt.correct{border-color:var(--green);background:#1a3a1a;}
+  .opt.correct .num{border-color:var(--green);color:var(--green);background:#0f2a0f;}
+  .opt.wrong{border-color:var(--red);background:#3a1a1a;}
+  .opt.wrong .num{border-color:var(--red);color:var(--red);background:#2a0f0f;}
+  .opt.dim{opacity:.45;}
+
+  .fillsentence{font-size:18px;font-weight:600;line-height:2.2;margin:10px 0 28px;}
+  .fillblankslot{display:inline-block;min-width:70px;border-bottom:2px solid var(--line);padding:2px 6px;color:var(--blue);font-weight:700;}
+  .wordbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-top:10px;}
+  .wordtile{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 18px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;}
+  .wordtile.used{visibility:hidden;}
+  .wordtile.placed{background:transparent;border-color:transparent;color:var(--blue);padding:2px 4px;cursor:pointer;}
+  .answerslot{min-height:46px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0;}
+
+  footer{border-top:2px solid var(--line);padding:16px 20px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;width:100%;box-sizing:border-box;}
+  .skipbtn{background:none;border:2px solid var(--line);color:#4b565c;font-weight:800;font-size:15px;padding:13px 22px;border-radius:14px;cursor:pointer;letter-spacing:.03em;}
+  .checkbtn{background:#3a464d;color:#5b666c;border:none;font-weight:800;font-size:15px;padding:15px 32px;border-radius:14px;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;border-bottom:4px solid #2e3940;}
+  .checkbtn.ready{background:var(--green);color:#fff;border-bottom-color:var(--greendark);cursor:pointer;}
+
+  .feedback{position:fixed;left:0;right:0;bottom:0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease;z-index:40;}
+  .feedback.show{transform:translateY(0);}
+  .feedback.ok{background:#0f3d1a;}
+  .feedback.bad{background:#3d1414;}
+  .feedback .frow{display:flex;align-items:center;gap:14px;}
+  .feedback .ficon{font-size:30px;}
+  .feedback .ftext{flex:1;}
+  .feedback .ftitle{font-weight:800;font-size:17px;}
+  .feedback.ok .ftitle{color:var(--green);}
+  .feedback.bad .ftitle{color:var(--red);}
+  .feedback .fsub{font-size:14px;color:var(--sub);margin-top:2px;}
+  .contbtn{font-weight:800;font-size:15px;padding:14px 28px;border-radius:14px;border:none;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;border-bottom:4px solid;}
+  .feedback.ok .contbtn{background:var(--green);color:#fff;border-bottom-color:var(--greendark);}
+  .feedback.bad .contbtn{background:var(--red);color:#fff;border-bottom-color:#cc3b3b;}
+  .fmeta{display:flex;gap:18px;margin-top:10px;padding-left:44px;}
+  .fmeta span{font-size:11px;font-weight:800;letter-spacing:.03em;color:inherit;opacity:.85;cursor:pointer;}
+  .feedback.ok .fmeta span{color:var(--green);}
+  .feedback.bad .fmeta span{color:var(--red);}
+
+  .endscreen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px;}
+  .endscreen .big{font-size:70px;}
+  .endscreen h2{font-size:26px;margin:4px 0 0;}
+  .endscreen p{color:var(--sub);font-size:15px;max-width:320px;}
+  .endstats{display:flex;gap:14px;margin-top:18px;}
+  .endstat{background:var(--panel);border-radius:14px;padding:14px 22px;text-align:center;}
+  .endstat .n{font-size:22px;font-weight:800;}
+  .endstat .l{font-size:11px;color:var(--sub);text-transform:uppercase;margin-top:2px;}
+  .restartbtn{margin-top:22px;background:var(--green);color:#fff;border:none;border-bottom:4px solid var(--greendark);font-weight:800;font-size:15px;padding:15px 34px;border-radius:14px;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;}
+
+  .owlscreen{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:20px;gap:10px;}
+  .owlrow{display:flex;align-items:flex-end;gap:10px;}
+  .owl{font-size:64px;}
+  .owlbubble{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px;font-weight:700;}
+</style>
+<script src="audio-manifest.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="row">
+    <button class="xbtn" id="xBtn">&times;</button>
+    <div class="barwrap"><div class="barfill" id="barFill"></div></div>
+    <div class="hearts">❤️ <span id="heartsCount">5</span></div>
+  </div>
+  <div class="streaklabel" id="streakLabel" style="align-self:center;"></div>
+</div>
+
+<main id="mainArea"></main>
+
+<footer id="footerBar">
+  <button class="skipbtn" id="skipBtn">SKIP</button>
+  <button class="checkbtn" id="checkBtn">CHECK</button>
+</footer>
+
+<div class="feedback" id="feedback">
+  <div class="frow">
+    <div class="ficon" id="fIcon">✅</div>
+    <div class="ftext"><div class="ftitle" id="fTitle">Nicely done!</div><div class="fsub" id="fSub"></div></div>
+    <button class="contbtn" id="contBtn">CONTINUE</button>
+  </div>
+  <div class="fmeta" id="fMeta">
+    <span>😴 TOO EASY</span><span>⛰️ TOO DIFFICULT</span><span>🚩 REPORT</span>
+  </div>
+</div>
+
+<script>
+// CFS English — Duolingo-style exercises built around one real job: an after-school
+// academy admin in San José, CA handling parents, drivers, and scheduling.
+// Three exercise types, mixed together like real Duolingo: "chat" (pick the right
+// reply), "fillblank" (word-bank fill-in), "listen" (build the sentence from audio).
+var EXERCISES = [
+  { type: "chat", prompt: "A friend says stocks are too risky for long-term savings — what does over 200 years of market history actually show?", options: ["Over long holding periods, stocks have historically outperformed bonds and cash.", "Stocks have never recovered from a crash in history."], correct: 0,
+    note: "Looking at data back to 1802, stocks have historically delivered the strongest long-run real returns of any major asset class." },
+  { type: "fillblank", before: "A stock market ", after: " happens when prices rise far above what earnings can justify, often driven by excitement rather than fundamentals.", answer: "bubble", bank: ["bubble", "ledger", "dividend", "bond"],
+    note: "Recognizing a bubble in hindsight is easy — spotting one while it's inflating is the hard, important skill." },
+  { type: "chat", prompt: "Why do many long-term investors still choose stocks despite their short-term ups and downs?", options: ["Over long holding periods, the swings tend to average out and growth tends to dominate.", "Because stock prices never go down."], correct: 0,
+    note: "Volatility is real year to year, but it tends to shrink in importance the longer you stay invested." },
+  { type: "listen", sentence: "Risk and holding period are closely connected in investing.", bank: ["Risk", "and", "holding", "period", "are", "closely", "connected", "in", "investing."],
+    note: "The same investment can look very risky over one year and much safer over twenty, simply due to time." },
+  { type: "chat", prompt: "What is the 'equity risk premium'?", options: ["The extra return investors expect from stocks to compensate for their extra risk versus bonds.", "A fee brokers charge for buying stocks."], correct: 0,
+    note: "It's the reward investors historically demand for taking on the added uncertainty of owning stocks instead of safer bonds." },
+  { type: "fillblank", before: "A ", after: " is essentially a loan you make to a government or company in exchange for regular interest payments.", answer: "bond", bank: ["bond", "stock", "option", "currency"],
+    note: "Bonds are generally considered safer than stocks, but historically have offered lower long-run returns." },
+  { type: "chat", prompt: "Someone asks why older retirement advice so often mentions a '60/40' portfolio.", options: ["60% stocks and 40% bonds is a classic balance between growth and stability.", "It means you retire at 60 and start working again at 40."], correct: 0,
+    note: "The 60/40 split is a well-known rule of thumb for blending stock growth with bond stability." },
+  { type: "listen", sentence: "Diversification means not putting all your money in one investment.", bank: ["Diversification", "means", "not", "putting", "all", "your", "money", "in", "one", "investment."],
+    note: "Spreading investments across different assets is one of the simplest ways to reduce overall risk." },
+  { type: "chat", prompt: "Why might an investor hold stocks from other countries, not just their home market?", options: ["International diversification can reduce risk since markets don't always move together.", "Foreign stocks are always guaranteed to be safer."], correct: 0,
+    note: "When one country's market struggles, another's may hold steady or grow, smoothing out overall returns." },
+  { type: "fillblank", before: "A market ", after: " tracks the average performance of a group of stocks, like the Dow or the S&P 500.", answer: "index", bank: ["index", "ledger", "receipt", "deposit"],
+    note: "Indexes are simplified snapshots used to judge how 'the market' as a whole is doing." },
+  { type: "chat", prompt: "What's a key difference between the Dow Jones Industrial Average and the S&P 500?", options: ["The S&P 500 tracks far more companies and better represents the broad market.", "They are exactly the same index with two different names."], correct: 0,
+    note: "The Dow covers only 30 companies, while the S&P 500 is a much broader measure of the overall market." },
+  { type: "listen", sentence: "Inflation can quietly reduce the real value of your savings over time.", bank: ["Inflation", "can", "quietly", "reduce", "the", "real", "value", "of", "your", "savings", "over", "time."],
+    note: "A dollar today buys less in the future if prices rise faster than your money grows — this is why 'real' returns matter." },
+  { type: "chat", prompt: "What does 'real return' mean, compared to a plain stated return?", options: ["A real return adjusts for inflation, showing actual gained purchasing power.", "A real return is just a return that definitely happened, unlike a fake one."], correct: 0,
+    note: "Real returns subtract out inflation's effect, giving a truer picture of how much wealth actually grew." },
+  { type: "fillblank", before: "A market ", after: " is a sustained drop in prices, often linked to economic trouble or panic.", answer: "crash", bank: ["crash", "rally", "split", "merger"],
+    note: "Crashes are a normal, recurring part of market history — painful in the moment, but historically temporary for long-term investors." },
+  { type: "chat", prompt: "After a major market crash, what's a common emotional reaction investors must be careful of?", options: ["Panic selling near the bottom, which can lock in losses that later reverse.", "Feeling calm and relaxed about everything."], correct: 0,
+    note: "Selling in a panic often means missing the recovery that frequently follows a downturn." },
+  { type: "listen", sentence: "Standard deviation is a common way to measure how much returns vary.", bank: ["Standard", "deviation", "is", "a", "common", "way", "to", "measure", "how", "much", "returns", "vary."],
+    note: "A higher standard deviation means more unpredictable swings in price, up and down." },
+  { type: "chat", prompt: "What is 'random walk theory' in the context of stock prices?", options: ["The idea that short-term price movements are largely unpredictable.", "A theory that stocks only move on days it is sunny outside."], correct: 0,
+    note: "If prices truly move randomly in the short run, it's very hard to consistently predict day-to-day swings." },
+  { type: "fillblank", before: "A ", after: " is a company's distribution of part of its profits to shareholders.", answer: "dividend", bank: ["dividend", "deficit", "premium", "mortgage"],
+    note: "Dividends are one of two main ways stocks can reward investors, alongside rising share prices." },
+  { type: "chat", prompt: "Why do many investors consider real estate alongside stocks and bonds?", options: ["Real estate is another major asset class with its own distinct risk and return pattern.", "Real estate guarantees higher returns than stocks every single year."], correct: 0,
+    note: "Real estate often behaves differently from stocks and bonds, which is part of why some investors include it." },
+  { type: "listen", sentence: "Volatility describes how much an investment's price moves up and down.", bank: ["Volatility", "describes", "how", "much", "an", "investment's", "price", "moves", "up", "and", "down."],
+    note: "High volatility means bigger swings — not necessarily bad, but it does mean a bumpier ride." },
+  { type: "chat", prompt: "What's the danger of judging an investment's risk from only a single year of data?", options: ["One year is too short to reveal the asset's true long-term risk and return pattern.", "There is no danger, one year always tells the whole story."], correct: 0,
+    note: "Short windows can be misleading — a single great or terrible year doesn't define an asset's long-term behavior." },
+  { type: "fillblank", before: "An asset ", after: " is a category of investment, like stocks, bonds, or real estate.", answer: "class", bank: ["class", "receipt", "ledger", "fee"],
+    note: "Thinking in terms of asset classes helps investors compare very different kinds of investments fairly." },
+  { type: "chat", prompt: "Why might hedging foreign currency risk matter for an international investor?", options: ["Currency swings can add or subtract from returns, separate from how the stocks themselves perform.", "Currency never affects international investment returns at all."], correct: 0,
+    note: "Even if a foreign stock does well, a weakening foreign currency can reduce returns once converted back home." },
+  { type: "listen", sentence: "Long-term historical data helps investors separate facts from market myths.", bank: ["Long-term", "historical", "data", "helps", "investors", "separate", "facts", "from", "market", "myths."],
+    note: "Looking at centuries of data, rather than just recent headlines, gives a steadier view of how markets actually behave." }
+];
+var idx = 0, hearts = 5, correctCount = 0, streak = 0, selectedIdx = null, checked = false;
+var fillChoice = null;       // the picked word for a fillblank exercise
+var listenPicked = [];       // ordered indices chosen for a listen exercise
+var listenUsed = [];         // which bank indices are already placed
+
+var mainArea = document.getElementById("mainArea");
+var barFill = document.getElementById("barFill");
+var streakLabel = document.getElementById("streakLabel");
+var heartsCount = document.getElementById("heartsCount");
+var checkBtn = document.getElementById("checkBtn");
+var skipBtn = document.getElementById("skipBtn");
+var feedback = document.getElementById("feedback");
+var fIcon = document.getElementById("fIcon");
+var fTitle = document.getElementById("fTitle");
+var fSub = document.getElementById("fSub");
+var contBtn = document.getElementById("contBtn");
+
+var OWL_LINES = ["You're getting good at this!", "Keep it up!", "You're on a roll!", "Nice work so far!"];
+
+var audioPlayer = null;
+function speak(text) {
+  var file = window.AUDIO_MANIFEST && window.AUDIO_MANIFEST[text];
+  if (file) {
+    try {
+      if (!audioPlayer) { audioPlayer = new Audio(); audioPlayer.setAttribute("playsinline", ""); }
+      audioPlayer.pause();
+      audioPlayer.src = "audio/" + file;
+      var p = audioPlayer.play();
+      if (p && p.catch) p.catch(function () { speakFallback(text); });
+      return;
+    } catch (e) { /* fall through to speech synthesis */ }
+  }
+  speakFallback(text);
+}
+function speakFallback(text) {
+  try {
+    if (!window.speechSynthesis) return;
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+    setTimeout(function () {
+      try {
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US"; u.rate = 0.95;
+        var voices = window.speechSynthesis.getVoices();
+        var v = voices.find(function (x) { return /en[-_]US/i.test(x.lang); });
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e2) {}
+    }, 80);
+  } catch (e) {}
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+function updateStreakUI() {
+  var hot = streak >= 5;
+  barFill.classList.toggle("hot", hot);
+  streakLabel.classList.toggle("hot", hot);
+  streakLabel.textContent = streak >= 2 ? streak + " IN A ROW" : "";
+}
+
+function renderQuestion() {
+  checked = false; selectedIdx = null; fillChoice = null; listenPicked = []; listenUsed = [];
+  var ex = EXERCISES[idx];
+  barFill.style.width = Math.round((idx / EXERCISES.length) * 100) + "%";
+
+  if (ex.type === "chat") renderChat(ex);
+  else if (ex.type === "fillblank") renderFillBlank(ex);
+  else if (ex.type === "listen") renderListen(ex);
+  updateCheckBtn();
+}
+
+function renderChat(ex) {
+  mainArea.innerHTML =
+    '<h1 class="qtitle">Complete the chat</h1>' +
+    '<div class="bubblerow">' +
+      '<div class="avatar a1">🧑</div>' +
+      '<div class="bubble"><button class="speaker" data-say="' + esc(ex.prompt) + '">🔊</button>' + esc(ex.prompt) + '</div>' +
+    '</div>' +
+    '<div class="bubblerow right">' +
+      '<div class="avatar a2">🧑‍💼</div>' +
+      '<div class="bubble blank">______</div>' +
+    '</div>' +
+    '<div class="options" id="optionsBox">' +
+      ex.options.map(function (opt, i) {
+        return '<button class="opt" data-i="' + i + '"><span class="num">' + (i + 1) + '</span><span>' + esc(opt) + '</span></button>';
+      }).join("") +
+    '</div>';
+  mainArea.querySelector(".speaker").onclick = function (e) { speak(e.currentTarget.getAttribute("data-say")); };
+  mainArea.querySelectorAll(".opt").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      selectedIdx = parseInt(b.getAttribute("data-i"), 10);
+      mainArea.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("selected"); });
+      b.classList.add("selected");
+      updateCheckBtn();
+    };
+  });
+  speak(ex.prompt);
+}
+
+function renderFillBlank(ex) {
+  mainArea.innerHTML =
+    '<h1 class="qtitle">Fill in the blank</h1>' +
+    '<div class="fillsentence">' + esc(ex.before) + '<span class="fillblankslot" id="blankSlot">____</span>' + esc(ex.after) + '</div>' +
+    '<div class="wordbank" id="bankBox">' +
+      ex.bank.map(function (w, i) { return '<button class="wordtile" data-w="' + i + '">' + esc(w) + '</button>'; }).join("") +
+    '</div>';
+  mainArea.querySelectorAll(".wordtile").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      var w = ex.bank[parseInt(b.getAttribute("data-w"), 10)];
+      fillChoice = w;
+      document.getElementById("blankSlot").textContent = w;
+      mainArea.querySelectorAll(".wordtile").forEach(function (x) { x.classList.remove("selected"); x.style.borderColor = ""; x.style.color = ""; });
+      b.style.borderColor = "#1cb0f6"; b.style.color = "#1cb0f6";
+      updateCheckBtn();
+    };
+  });
+}
+
+function renderListen(ex) {
+  mainArea.innerHTML =
+    '<h1 class="qtitle">Tap what you hear</h1>' +
+    '<button class="speakerbig" id="listenBtn">🔊</button>' +
+    '<div class="answerslot" id="answerSlot"></div>' +
+    '<div class="wordbank" id="bankBox">' +
+      ex.bank.map(function (w, i) { return '<button class="wordtile" data-w="' + i + '">' + esc(w) + '</button>'; }).join("") +
+    '</div>';
+  document.getElementById("listenBtn").onclick = function () { speak(ex.sentence); };
+  renderListenAnswer(ex);
+  mainArea.querySelectorAll(".wordtile").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      var i = parseInt(b.getAttribute("data-w"), 10);
+      if (listenUsed.indexOf(i) !== -1) return;
+      listenUsed.push(i); listenPicked.push(i);
+      renderListenAnswer(ex);
+      updateCheckBtn();
+    };
+  });
+  speak(ex.sentence);
+}
+function renderListenAnswer(ex) {
+  var slot = document.getElementById("answerSlot");
+  slot.innerHTML = listenPicked.map(function (i, pos) {
+    return '<span class="wordtile placed" data-pos="' + pos + '">' + esc(ex.bank[i]) + '</span>';
+  }).join(" ");
+  mainArea.querySelectorAll(".wordbank .wordtile").forEach(function (b) {
+    var i = parseInt(b.getAttribute("data-w"), 10);
+    b.classList.toggle("used", listenUsed.indexOf(i) !== -1);
+  });
+  slot.querySelectorAll(".placed").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      var pos = parseInt(b.getAttribute("data-pos"), 10);
+      var removedIdx = listenPicked[pos];
+      listenPicked.splice(pos, 1);
+      listenUsed.splice(listenUsed.indexOf(removedIdx), 1);
+      renderListenAnswer(ex);
+      updateCheckBtn();
+    };
+  });
+}
+
+function updateCheckBtn() {
+  var ex = EXERCISES[idx];
+  var ready = false;
+  if (ex.type === "chat") ready = selectedIdx !== null;
+  else if (ex.type === "fillblank") ready = fillChoice !== null;
+  else if (ex.type === "listen") ready = listenPicked.length === ex.bank.length;
+  checkBtn.classList.toggle("ready", ready && !checked);
+}
+
+function isAnswerCorrect(ex) {
+  if (ex.type === "chat") return selectedIdx === ex.correct;
+  if (ex.type === "fillblank") return fillChoice === ex.answer;
+  if (ex.type === "listen") return listenPicked.map(function (i) { return ex.bank[i]; }).join(" ") === ex.sentence;
+  return false;
+}
+
+function showResult(isCorrect, ex) {
+  var opts = mainArea.querySelectorAll(".opt");
+  if (ex.type === "chat") {
+    opts.forEach(function (b, i) {
+      b.classList.remove("selected");
+      if (i === ex.correct) b.classList.add("correct");
+      else if (i === selectedIdx) b.classList.add("wrong");
+      else b.classList.add("dim");
+    });
+  }
+
+  if (isCorrect) {
+    correctCount++; streak++;
+    updateStreakUI();
+    fIcon.textContent = "✅";
+    var titles = ["Nicely done!", "Great!", "Awesome!", "Excellent!", "Amazing!"];
+    fTitle.textContent = titles[Math.min(streak, titles.length - 1)];
+    fSub.textContent = ex.note || "";
+    feedback.className = "feedback show ok";
+  } else {
+    streak = 0; updateStreakUI();
+    hearts = Math.max(0, hearts - 1);
+    heartsCount.textContent = hearts;
+    var correctText = ex.type === "chat" ? ex.options[ex.correct]
+      : ex.type === "fillblank" ? ex.before + ex.answer + ex.after
+      : ex.sentence;
+    fIcon.textContent = "❌";
+    fTitle.textContent = "Correct answer: " + correctText;
+    fSub.textContent = ex.note || "";
+    feedback.className = "feedback show bad";
+  }
+}
+
+checkBtn.onclick = function () {
+  if (checked) return;
+  var ex = EXERCISES[idx];
+  if (ex.type === "chat" && selectedIdx === null) return;
+  if (ex.type === "fillblank" && fillChoice === null) return;
+  if (ex.type === "listen" && listenPicked.length !== ex.bank.length) return;
+  checked = true;
+  showResult(isAnswerCorrect(ex), ex);
+};
+
+function maybeShowOwl(cb) {
+  // Every 3-in-a-row, show a brief owl encouragement screen before the next question,
+  // matching Duolingo's own mid-lesson motivation interstitials.
+  if (streak > 0 && streak % 3 === 0) {
+    document.getElementById("footerBar").style.display = "none";
+    mainArea.innerHTML =
+      '<div class="owlscreen">' +
+        '<div class="owlrow"><div class="owl">🦉</div><div class="owlbubble">' + OWL_LINES[Math.floor(Math.random() * OWL_LINES.length)] + '</div></div>' +
+      '</div>';
+    var cont = document.createElement("button");
+    cont.className = "contbtn"; cont.style.cssText = "position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--green);color:#fff;border-bottom:4px solid var(--greendark);";
+    cont.textContent = "CONTINUE";
+    document.body.appendChild(cont);
+    cont.onclick = function () {
+      cont.remove();
+      document.getElementById("footerBar").style.display = "flex";
+      cb();
+    };
+  } else {
+    cb();
+  }
+}
+
+contBtn.onclick = function () {
+  feedback.className = "feedback";
+  if (hearts <= 0) { renderOutOfHearts(); return; }
+  idx++;
+  if (idx >= EXERCISES.length) { renderEnd(); return; }
+  maybeShowOwl(function () { renderQuestion(); });
+};
+
+skipBtn.onclick = function () {
+  if (checked) return;
+  streak = 0; updateStreakUI();
+  idx++;
+  if (idx >= EXERCISES.length) { renderEnd(); return; }
+  renderQuestion();
+};
+
+document.getElementById("xBtn").onclick = function () {
+  if (confirm("Leave this lesson? Your progress on this attempt will be lost.")) {
+    idx = 0; hearts = 5; correctCount = 0; streak = 0; heartsCount.textContent = hearts;
+    updateStreakUI();
+    renderQuestion();
+    document.getElementById("footerBar").style.display = "flex";
+  }
+};
+
+function renderOutOfHearts() {
+  document.getElementById("footerBar").style.display = "none";
+  barFill.style.width = "100%";
+  mainArea.innerHTML =
+    '<div class="endscreen">' +
+      '<div class="big">💔</div>' +
+      '<h2>Out of hearts!</h2>' +
+      '<p>No worries — markets are confusing for everyone at first. Take a breath and try again.</p>' +
+      '<button class="restartbtn" id="restartBtn">TRY AGAIN</button>' +
+    '</div>';
+  document.getElementById("restartBtn").onclick = resetAndStart;
+}
+
+function renderEnd() {
+  document.getElementById("footerBar").style.display = "none";
+  barFill.style.width = "100%";
+  var xp = correctCount * 10;
+  mainArea.innerHTML =
+    '<div class="endscreen">' +
+      '<div class="big">🎉</div>' +
+      '<h2>Lesson complete!</h2>' +
+      '<p>Core ideas from market history — risk, return, diversification, and why time in the market matters.</p>' +
+      '<div class="endstats">' +
+        '<div class="endstat"><div class="n">' + xp + '</div><div class="l">XP</div></div>' +
+        '<div class="endstat"><div class="n">' + correctCount + '/' + EXERCISES.length + '</div><div class="l">Correct</div></div>' +
+        '<div class="endstat"><div class="n">' + hearts + '</div><div class="l">Hearts left</div></div>' +
+      '</div>' +
+      '<button class="restartbtn" id="restartBtn">PRACTICE AGAIN</button>' +
+    '</div>';
+  document.getElementById("restartBtn").onclick = resetAndStart;
+}
+
+function resetAndStart() {
+  idx = 0; hearts = 5; correctCount = 0; streak = 0; heartsCount.textContent = hearts;
+  updateStreakUI();
+  document.getElementById("footerBar").style.display = "flex";
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "complete": true,
+  "clips": 2191,
+  "mp3_bytes": 54775700,
+  "voice": "en_US-ljspeech-medium",
+  "locale": "en-US",
+  "source_texts_sha256": "adab509d41d4842ef9ad3fe41bbd4766bc0a25f336ace857628fa72889444250",
+  "runtime_or_weights_included": false
+}

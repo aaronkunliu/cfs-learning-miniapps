@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>KidAcademy</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{
+    --green:#07C160; --bg:#EFEFF4; --card:#FFFFFF; --ink:#111; --sub:#8A8A8E; --line:#E3E3E7; --amber:#FF9F0A; --red:#FF3B30; --blue:#2F80FF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);}
+  body{padding-bottom:70px;}
+  .topbar{position:sticky;top:0;z-index:50;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;}
+  .topbar h1{margin:0;font-size:18px;font-weight:700;}
+  .topbar .sub{font-size:12px;opacity:.9;margin-top:2px;}
+  .campus{margin:10px 16px;padding:12px 14px;background:var(--card);border-radius:12px;font-size:13px;color:var(--sub);display:flex;gap:10px;align-items:flex-start;}
+  .campus b{color:var(--ink);display:block;font-size:14px;margin-bottom:2px;}
+  .daytabs{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto;}
+  .daytabs button{flex:0 0 auto;border:none;background:var(--card);color:var(--sub);font-size:13px;font-weight:600;padding:8px 14px;border-radius:20px;cursor:pointer;}
+  .daytabs button.active{background:var(--green);color:#fff;}
+  .section-title{padding:14px 16px 6px;font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;}
+  .list{padding:0 16px;display:flex;flex-direction:column;gap:10px;}
+  .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+  .card .row1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .student{font-size:16px;font-weight:700;}
+  .time{font-size:14px;font-weight:700;color:var(--green);white-space:nowrap;}
+  .school{font-size:13px;color:var(--sub);margin-top:2px;}
+  .addr{font-size:12px;color:#B0B0B4;margin-top:1px;}
+  .notes{font-size:12px;color:#C0862B;background:#FFF8EC;border-radius:8px;padding:6px 8px;margin-top:8px;}
+  .row2{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
+  select.driver{flex:1;min-width:120px;font-size:13px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:#FAFAFB;}
+  .status-btn{font-size:12px;font-weight:700;border:none;border-radius:8px;padding:7px 10px;cursor:pointer;color:#fff;white-space:nowrap;}
+  .st-scheduled{background:#B0B0B8;}
+  .st-enroute{background:var(--amber);}
+  .st-picked{background:var(--blue);}
+  .st-arrived{background:var(--green);}
+  .empty{padding:30px 16px;text-align:center;color:var(--sub);font-size:13px;}
+  .classes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;}
+  .class-card{background:var(--card);border-radius:12px;padding:12px;text-align:center;}
+  .class-card .emoji{font-size:26px;}
+  .class-card .name{font-size:13px;font-weight:700;margin-top:4px;}
+  .class-card .slot{font-size:11px;color:var(--sub);margin-top:2px;}
+  .footer-note{padding:16px;text-align:center;font-size:11px;color:#B0B0B4;line-height:1.5;}
+  .bottomnav{position:fixed;left:0;right:0;bottom:0;background:#F7F7F7;border-top:0.5px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);}
+  .bottomnav button{flex:1;border:none;background:none;padding:9px 0 7px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;}
+  .bottomnav button.active{color:var(--green);}
+  .bottomnav .ic{font-size:19px;}
+  .view{display:none;}
+  .view.active{display:block;}
+  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 10px;}
+  .summary-grid .s{background:var(--card);border-radius:12px;padding:10px;text-align:center;}
+  .summary-grid .s .n{font-size:18px;font-weight:800;}
+  .summary-grid .s .l{font-size:10px;color:var(--sub);margin-top:2px;}
+  .iconbtn{border:1px solid var(--line);background:#FAFAFB;border-radius:8px;font-size:12px;padding:6px 9px;cursor:pointer;color:var(--sub);}
+  .iconbtn.danger{color:var(--red);border-color:#FFD6D3;background:#FFF3F2;}
+  .student{cursor:pointer;border-bottom:1px dashed transparent;}
+  .student:active{border-bottom-color:var(--green);}
+  .time{cursor:pointer;border-bottom:1px dashed transparent;}
+  .time:active{border-bottom-color:var(--green);}
+  input.inline-edit{font-family:inherit;border:1.5px solid var(--green);border-radius:7px;padding:5px 7px;background:#fff;}
+  input.name-edit{font-size:16px;font-weight:700;width:100%;}
+  input.time-edit{font-size:14px;font-weight:700;color:var(--green);width:120px;text-align:right;}
+  .smart-badge{margin:0 16px 10px;font-size:12px;font-weight:700;color:#1F8A52;background:#E4F8ED;border-radius:10px;padding:8px 12px;}
+  .driver-sum-card{background:var(--card);border-radius:14px;padding:14px;margin:0 16px 12px;}
+  .driver-sum-card h3{margin:0 0 2px;font-size:16px;}
+  .driver-sum-card .meta{font-size:12px;color:var(--sub);margin-bottom:10px;}
+  .driver-sum-card .copybtn{width:100%;background:var(--green);color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;margin-top:10px;}
+  .driver-sum-card .copybtn.copied{background:var(--blue);}
+  .sum-line{font-size:13px;padding:8px 0;border-bottom:1px solid var(--line);}
+  .sum-line:last-child{border-bottom:none;}
+  .sum-line b{display:block;margin-bottom:3px;}
+  .sum-line span{display:block;color:var(--sub);font-size:12px;margin-top:2px;line-height:1.4;}
+  .sum-line span:last-child{color:var(--ink);font-weight:600;}
+  .driver-pills{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto;}
+  .driver-pick-rows{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px;margin:0 auto;}
+  .driver-pick-rows button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:16px 18px;border-radius:14px;border:2px solid var(--line,#e5e5ea);background:var(--card);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;}
+  .driver-pick-rows button:active{background:#7B61FF;color:#fff;border-color:#7B61FF;}
+  .driver-pick-rows button .dpr-ava{width:36px;height:36px;border-radius:50%;background:#7B61FF;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .driver-pills button{flex:0 0 auto;border:none;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;}
+  .driver-pills button.active{background:#7B61FF;color:#fff;}
+  #routeMap{height:260px;margin:0 16px;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+  #liveMap{height:300px;margin:0 16px;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+  .car-marker{display:flex;flex-direction:column;align-items:center;}
+  .car-marker .car-label{background:#111;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;margin-bottom:3px;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .car-marker .car-emoji{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #1A73E8;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+  .car-marker.stale .car-emoji{border-color:#B0B0B8;opacity:.6;}
+  .leaflet-div-icon-pkg{background:none;border:none;}
+  .pkg-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;background:#7B61FF;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.35);border:2px solid #fff;}
+  .pkg-pin span{transform:rotate(45deg);font-size:14px;}
+  .pkg-pin.done{background:var(--green);}
+  .route-actions{display:flex;gap:8px;padding:12px 16px 4px;}
+  .route-actions button{flex:1;border:none;border-radius:10px;padding:11px 8px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;}
+  .route-actions .gmaps-btn{background:#1A73E8;}
+  .route-actions .link-btn{background:#7B61FF;}
+  .pkg-card{background:var(--card);border-radius:14px;padding:14px;margin:0 16px 10px;}
+  .pkg-card .pkg-head{display:flex;align-items:center;gap:10px;}
+  .pkg-card .pkg-num{width:28px;height:28px;border-radius:50%;background:#F0EDFF;color:#7B61FF;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;}
+  .pkg-card .pkg-num:active{background:#7B61FF;color:#fff;}
+  .pkg-card .pkg-title{font-size:15px;font-weight:700;flex:1;}
+  .pkg-card .pkg-sub{font-size:12px;color:var(--sub);margin:4px 0 0 38px;}
+  .pkg-status{display:inline-block;margin:8px 0 0 38px;font-size:12px;font-weight:700;border:none;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer;}
+
+  /* ---- Login gate ---- */
+  /* Deliberately NOT position:fixed, and no vh/dvh height. Both react live to the iOS
+     keyboard resizing the visual viewport — inside the miniprogram's nested webview
+     that caused a visible shake/jump the instant an input was focused. This is the very
+     first thing on the page, so plain padding and normal document flow is all it needs. */
+  #loginGate{padding:60px 20px;box-sizing:border-box;background:linear-gradient(160deg,#07C160,#07935060);display:flex;align-items:center;justify-content:center;}
+  .login-card{background:#fff;border-radius:20px;padding:32px 28px;width:100%;max-width:360px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25);}
+  .login-logo{font-size:40px;}
+  .login-card h1{margin:8px 0 2px;font-size:22px;}
+  .login-sub{color:var(--sub);font-size:13px;margin-bottom:22px;}
+  .role-buttons{display:flex;flex-direction:column;gap:12px;}
+  .role-btn{border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;}
+  .role-admin{background:var(--green);}
+  .role-driver{background:#1A73E8;}
+  .login-form{margin-top:18px;text-align:center;}
+  .login-form-title{font-weight:700;font-size:14px;margin-bottom:14px;text-align:center;}
+  .login-error{color:var(--red);font-size:12px;min-height:16px;margin-bottom:4px;text-align:center;}
+  .login-back{width:100%;background:none;border:none;color:var(--sub);font-size:13px;padding:10px;cursor:pointer;margin-top:6px;}
+  /* On-screen PIN keypad — no native keyboard is ever summoned, which sidesteps a
+     WKWebView bug inside the miniprogram's nested webview where focusing a real text
+     input made the keyboard shake open/closed in a loop and never actually appear. */
+  .pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:14px;}
+  .pin-dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:#fff;transition:background .1s;}
+  .pin-dots span.filled{background:#111;border-color:#111;}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .pin-pad button{font-size:20px;font-weight:700;padding:16px 0;border-radius:12px;border:1px solid var(--line);background:#FAFAFB;cursor:pointer;}
+  .pin-pad button:active{background:#EFEFF4;}
+  .pin-pad button.pin-fn{font-size:13px;font-weight:700;color:var(--sub);}
+  .logout-btn{position:absolute;top:calc(10px + env(safe-area-inset-top));right:16px;background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;}
+  .topbar{position:sticky;}
+
+  /* ---- Exceptions panel (admin): mark a school closed / early-dismissal for one date ---- */
+  .exceptions-panel{margin:10px 16px;}
+  .exception-row{background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .exception-row .ex-school{font-weight:700;font-size:13px;flex:1 1 140px;}
+  .exception-row select{font-size:12px;padding:5px 7px;border-radius:7px;border:1px solid var(--line);}
+  .exception-row input[type=text]{font-size:12px;padding:5px 7px;border-radius:7px;border:1px solid var(--line);width:80px;}
+  .ex-badge{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;}
+  .ex-badge.closed{background:#FFE4E1;color:#B3261E;}
+  .ex-badge.early{background:#FFF1D6;color:#AD6A00;}
+
+  /* ---- Absence badge / toggle ---- */
+  .absent-badge{display:inline-block;font-size:11px;font-weight:700;background:#FFE4E1;color:#B3261E;border-radius:6px;padding:2px 8px;margin-left:6px;}
+  .card.is-absent{opacity:.55;}
+  .absent-toggle{font-size:12px;border:1px solid var(--line);background:#FAFAFB;border-radius:8px;padding:6px 9px;cursor:pointer;color:var(--sub);}
+  .absent-toggle.active{background:#FFE4E1;color:#B3261E;border-color:#FFD6D3;}
+
+  /* ---- Driver shell (focused single-stop field view) ---- */
+  #driverShell .topbar{position:sticky;top:0;}
+  .driver-banner{margin:10px 16px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;background:#E4F8ED;color:#1F8A52;}
+  #routeMapDriver{height:220px;margin:0 16px;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+  .stop-card{background:var(--card);border-radius:14px;padding:16px;margin:0 16px 10px;border:2px solid transparent;}
+  .stop-card.current{border-color:#1A73E8;box-shadow:0 2px 10px rgba(26,115,232,.25);}
+  .stop-card.done{opacity:.55;}
+  .stop-card.skip{opacity:.4;}
+  .stop-card .stop-label{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;margin-bottom:4px;}
+  .stop-card.current .stop-label{color:#1A73E8;}
+  .stop-card h3{margin:0 0 4px;font-size:17px;}
+  .confirm-btn{width:100%;background:var(--green);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px;}
+  .next-choice{display:flex;gap:8px;margin-top:10px;}
+  .next-choice button{flex:1;border:none;border-radius:10px;padding:12px 6px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;}
+  .next-choice .home-btn{background:#444;}
+  .next-choice .next-btn{background:#1A73E8;}
+
+  /* ---- Live tracking (admin, on Drivers tab) ---- */
+  .live-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:#B0B0B8;flex:0 0 auto;}
+  .live-dot.fresh{background:var(--green);}
+  .live-dot.stale{background:var(--amber);}
+  .late-flag{color:var(--red);font-weight:700;}
+
+  /* ===== Desktop layout (>=900px): left sidebar nav instead of a bottom tab bar,
+     centered max-width content, and multi-column grids so the screen isn't wasted
+     on one narrow mobile-width column. All mobile styles above are untouched —
+     this only activates on a wide viewport. ===== */
+  @media (min-width: 900px) {
+    body{padding-bottom:0;padding-left:220px;}
+    .topbar{position:sticky;padding:20px 32px 16px;}
+    .topbar h1{font-size:22px;}
+    .bottomnav{position:fixed;left:0;top:0;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;align-items:stretch;border-top:none;border-right:1px solid var(--line);padding-top:16px;gap:4px;}
+    .bottomnav button{flex-direction:row;justify-content:flex-start;gap:10px;padding:12px 20px;font-size:14px;border-radius:0;}
+    .bottomnav button.active{background:#E9F9EF;}
+    .bottomnav .ic{font-size:18px;}
+    .view{max-width:980px;margin:0 auto;}
+    .campus,.daytabs,.list,.section-title,.footer-note,.classes,#smartBadge,.driver-pills,#routeMap,.route-actions,#summaryByDriver,#routePackages{max-width:980px;}
+    .classes{grid-template-columns:repeat(4,1fr);}
+    .list{display:grid;grid-template-columns:repeat(2,1fr);align-items:start;}
+    #summaryByDriver,#routePackages{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 16px;}
+    .driver-sum-card,.pkg-card{margin:0;}
+    #routeMap{height:420px;}
+    .summary-grid{max-width:420px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginGate">
+  <div class="login-card">
+    <div class="login-logo">🚐</div>
+    <h1>KidAcademy</h1>
+    <div class="login-sub">Sign in to continue</div>
+    <div id="roleButtons" class="role-buttons">
+      <button class="role-btn role-admin" data-role="admin">🟢 Admin</button>
+      <button class="role-btn role-driver" data-role="driver">🔵 Driver</button>
+    </div>
+    <div id="loginForm" class="login-form" style="display:none;">
+      <div id="loginFormTitle" class="login-form-title"></div>
+      <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+      <div id="loginError" class="login-error"></div>
+      <div class="pin-pad" id="pinPad">
+        <button data-pin="1">1</button><button data-pin="2">2</button><button data-pin="3">3</button>
+        <button data-pin="4">4</button><button data-pin="5">5</button><button data-pin="6">6</button>
+        <button data-pin="7">7</button><button data-pin="8">8</button><button data-pin="9">9</button>
+        <button data-pin="clear" class="pin-fn">Clear</button><button data-pin="0">0</button><button data-pin="back" class="pin-fn">⌫</button>
+      </div>
+      <button id="loginBack" class="login-back">← Back</button>
+    </div>
+    <div id="driverPickStep" class="login-form" style="display:none;">
+      <div class="login-form-title">Which driver are you?</div>
+      <div id="driverPickPills" class="driver-pick-rows"></div>
+    </div>
+  </div>
+</div>
+
+<div id="appShell" style="display:none;">
+
+<div class="topbar">
+  <h1>🚐 KidAcademy <span id="roleBadge" style="font-weight:400;font-size:13px;opacity:.85;"></span></h1>
+  <div class="sub">After-school pickup &amp; academy scheduling</div>
+  <button id="logoutBtn" class="logout-btn">Switch user</button>
+</div>
+
+<div id="view-home" class="view active">
+  <div class="campus">
+    <div>📍</div>
+    <div>
+      <b>KidAcademy Campus</b>
+      1715 Lundy Ave, Suite 128, San Jose, CA 95131
+      <div style="margin-top:4px;">Routes are planned outbound from this campus: fewest drivers, shortest loop, every kid picked up on time.</div>
+    </div>
+  </div>
+
+  <div class="summary-grid" id="summary"></div>
+
+  <div class="daytabs" id="daytabs"></div>
+
+  <div class="section-title">Today's Schedule Changes (holiday / early dismissal)</div>
+  <div class="exceptions-panel" id="exceptionsPanel"></div>
+
+  <div class="section-title">Pickup Roster</div>
+  <div class="list" id="roster"></div>
+
+  <div class="footer-note">Tap a <b>name</b> to edit it. Tap a <b>time</b> to change it — clear it to remove just today's pickup. Use <b>🚫 Absent</b> to mark a one-off leave without touching the recurring schedule. Drivers are pre-assigned by route area — names are <b>placeholder demo data</b>.</div>
+</div>
+
+<div id="view-classes" class="view">
+  <div class="section-title">After-School Academy Classes</div>
+  <div class="classes" id="classes"></div>
+  <div class="footer-note">Class names shown are <b>placeholder examples</b>. Real class catalog &amp; time slots to be confirmed.</div>
+</div>
+
+<div id="view-drivers" class="view">
+  <div class="section-title">Live Driver Map</div>
+  <div id="liveMap"></div>
+  <div class="footer-note" id="liveMapNote" style="padding-top:8px;"></div>
+
+  <div class="section-title">Driver Roster (placeholder)</div>
+  <div class="list" id="driversList"></div>
+  <div class="footer-note">These are temporary example driver names for demo purposes only. Real roster to be provided and will replace these.</div>
+</div>
+
+<div id="view-summary" class="view">
+  <div class="section-title">Daily Summary — by Driver</div>
+  <div id="smartBadge" class="smart-badge"></div>
+  <div class="daytabs" id="summaryDaytabs"></div>
+  <div id="summaryByDriver"></div>
+  <div class="footer-note">One card per driver. Tap <b>Copy</b> to copy that driver's pickup list as plain text and paste it into Messages, Notes, or any other app. After 7:00 PM this tab automatically switches to tomorrow's pickup list, since that evening is when drivers are planning the next school day — tap a day above to check any other day.</div>
+</div>
+
+<div id="view-route" class="view">
+  <div class="section-title">Real-Time Routing</div>
+  <div class="driver-pills" id="routeDriverPills"></div>
+  <div class="daytabs" id="routeDaytabs"></div>
+  <div id="routeMap"></div>
+  <div class="route-actions">
+    <button class="gmaps-btn" id="routeGmapsBtn">🗺️ Open in Google Maps</button>
+    <button class="link-btn" id="routeLinkBtn">🔗 Copy this driver's link</button>
+  </div>
+  <div class="section-title" id="routeListTitle"></div>
+  <div id="routePackages"></div>
+  <div class="footer-note">Each kid is one package, numbered in pickup order like a delivery route. Tap a map pin or a package card's status button to move it: Pending → Driver En Route → Picked Up → Delivered to Academy — it stays in sync with the Pickups tab. Send a driver their own link with <b>Copy this driver's link</b>: opening it jumps straight to their route, no login needed.</div>
+</div>
+
+<div id="view-live" class="view">
+  <div class="section-title">Live Driver Status</div>
+  <div class="footer-note" style="padding-top:0;">Auto-refreshes every 8 seconds. Shows each driver's last known location, heading, pickup progress, current/next stop, and a rough straight-line ETA back to campus. A driver only appears "live" while their own page is open — this is why the KidAcademy app must stay open during a phone or WeChat call (see the note at the bottom).</div>
+  <div id="liveStatusList"></div>
+</div>
+
+<div class="bottomnav">
+  <button data-view="home" class="active"><span class="ic">🗓️</span>Pickups</button>
+  <button data-view="classes"><span class="ic">🎨</span>Classes</button>
+  <button data-view="drivers"><span class="ic">🧑‍✈️</span>Drivers</button>
+  <button data-view="summary"><span class="ic">📋</span>Summary</button>
+  <button data-view="route"><span class="ic">📦</span>Route</button>
+  <button data-view="live"><span class="ic">📡</span>Live</button>
+</div>
+
+</div><!-- /#appShell -->
+
+<div id="driverShell" style="display:none;">
+  <div class="topbar">
+    <h1>🚐 <span id="driverShellName"></span></h1>
+    <div class="sub">My Route — today</div>
+    <button id="driverLogoutBtn" class="logout-btn">Switch user</button>
+  </div>
+  <div id="driverBanner" class="driver-banner" style="display:none;"></div>
+  <div id="routeMapDriver"></div>
+  <div class="route-actions">
+    <button class="gmaps-btn" id="driverGmapsBtn">🗺️ Navigate to current stop</button>
+  </div>
+  <div class="section-title" id="driverProgressTitle"></div>
+  <div id="driverStops"></div>
+  <div class="footer-note">Tap <b>✅ Picked Up</b> on your current stop, then choose whether to head back to campus or go straight to the next pickup. Your location is shared with the admin while this page is open.</div>
+</div>
+
+<script>
+// ---- Real pickup/school data parsed from kidAcademy.xlsx. Each student is its own record. ----
+var BASE_RECORDS = [
+ {
+  "school": "Marshall Pomeroy Elementary School",
+  "address": "1505 Escuela Parkway，Milpitas, CA 95035",
+  "student": "Yuri Zheng",
+  "days": {
+   "mon": "13:20",
+   "tue": "13:20",
+   "wed": "13:20",
+   "thu": "13:20",
+   "fri": "13:20"
+  },
+  "notes": "Pickup card color changes by day: pink Mon/Tue/Wed/Fri, orange Thu — check the card color before releasing.",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Mabel Mattos",
+  "address": "1750 McCandless Dr, Milpitas, CA 95035",
+  "student": "Aiden Chong",
+  "days": {
+   "mon": "13:45",
+   "tue": "13:45",
+   "wed": "13:45",
+   "thu": "13:45",
+   "fri": "13:45"
+  },
+  "notes": "Sit separately from Yuri Zheng in the van.",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Evan Luong",
+  "days": {
+   "mon": "14:15",
+   "tue": "14:15",
+   "wed": "14:15",
+   "thu": "13:00",
+   "fri": "14:15"
+  },
+  "notes": "Kindergarten, Gate 6, Classroom E1. Cannot wait alone in the car. Hailey Luong's younger brother. Thursday pickup is much earlier (1:00 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Bruce Feng",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "14:30",
+   "thu": "13:15",
+   "fri": "14:30"
+  },
+  "notes": "1st grade, Gate 6. Thursday pickup is earlier (1:15 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Kyra Chiu",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "14:30",
+   "thu": "13:15",
+   "fri": "14:30"
+  },
+  "notes": "2nd grade, Gate 4. Thursday pickup is earlier (1:15 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Hailey Luong",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "14:30",
+   "thu": "13:15",
+   "fri": "14:30"
+  },
+  "notes": "3rd grade, Gate 4. Thursday pickup is earlier (1:15 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Henry Liu",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "14:30",
+   "thu": "13:15",
+   "fri": "14:30"
+  },
+  "notes": "3rd grade, Gate 4. Thursday pickup is earlier (1:15 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Jimmy Wu",
+  "days": {
+   "mon": "14:40",
+   "tue": "14:40",
+   "wed": "14:40",
+   "thu": "13:15",
+   "fri": "14:40"
+  },
+  "notes": "4th grade, Gate 1. Thursday pickup is earlier (1:15 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Ariel Morgan",
+  "days": {
+   "mon": "14:40",
+   "tue": "14:40",
+   "wed": "14:40",
+   "thu": "13:15",
+   "fri": "14:40"
+  },
+  "notes": "4th grade, Gate 1. Thursday pickup is earlier (1:15 PM). On Wednesdays, also dropped at ping-pong afterward: 1349 Minnis Cir, Milpitas, CA 95035 (~3:10 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Nina Yan",
+  "days": {
+   "mon": "14:40",
+   "tue": "14:40",
+   "wed": "14:40",
+   "thu": "13:30",
+   "fri": "14:40"
+  },
+  "notes": "5th grade, Gate 1. Thursday pickup is earlier (1:30 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Julia Zhao",
+  "days": {
+   "mon": "14:40",
+   "tue": "14:40",
+   "wed": "14:40",
+   "thu": "13:30",
+   "fri": "14:40"
+  },
+  "notes": "5th grade, Gate 1. Thursday pickup is earlier (1:30 PM).",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Ruskin Elementary School",
+  "address": "1401 Turlock Ln, San Jose, CA 95132",
+  "student": "Daphne Dai",
+  "days": {
+   "mon": null,
+   "tue": null,
+   "wed": "14:30",
+   "thu": "13:15",
+   "fri": null
+  },
+  "notes": "1st grade, Gate 6. Only on Wed/Thu — not picked up Mon/Tue/Fri.",
+  "defaultDriver": "d2"
+ },
+ {
+  "school": "Northwood",
+  "address": "2760 Trimble Rd, San Jose, CA 95132",
+  "student": "Taron Moore",
+  "days": {
+   "mon": "14:00",
+   "tue": "14:00",
+   "wed": "14:00",
+   "thu": "12:50",
+   "fri": "14:00"
+  },
+  "notes": "Zoe Moore's younger brother. Thursday pickup is earlier (12:50 PM).",
+  "defaultDriver": "d4"
+ },
+ {
+  "school": "Northwood",
+  "address": "2760 Trimble Rd, San Jose, CA 95132",
+  "student": "Zoe Moore",
+  "days": {
+   "mon": "14:25",
+   "tue": "14:25",
+   "wed": "14:25",
+   "thu": "13:10",
+   "fri": "14:25"
+  },
+  "notes": "Thursday pickup is earlier (1:10 PM).",
+  "defaultDriver": "d4"
+ },
+ {
+  "school": "Stratford (Great Mall campus)",
+  "address": "341 Great Mall Pkwy, Milpitas, CA 95035",
+  "student": "Ellie Lin",
+  "days": {
+   "mon": "15:00",
+   "tue": "15:00",
+   "wed": "15:00",
+   "thu": "15:00",
+   "fri": "15:00"
+  },
+  "notes": "Bring pickup card. Pickup window 3:00–3:10 PM. Thursday: cannot be late, returns to school afterward.",
+  "defaultDriver": "d4"
+ },
+ {
+  "school": "Milpitas High School",
+  "address": "1285 Escuela Pkwy, Milpitas, CA 95035",
+  "student": "Wenlong He",
+  "days": {
+   "mon": "15:30",
+   "tue": "15:30",
+   "wed": "14:30",
+   "thu": "15:30",
+   "fri": "15:30"
+  },
+  "notes": "Wait at the big screen by the school entrance. Wednesday pickup is earlier (2:30 PM).",
+  "defaultDriver": "d4"
+ },
+ {
+  "school": "Milpitas High School",
+  "address": "1285 Escuela Pkwy, Milpitas, CA 95035",
+  "student": "Cayla Lan",
+  "days": {
+   "mon": "15:30",
+   "tue": "15:30",
+   "wed": "14:30",
+   "thu": "15:30",
+   "fri": "15:30"
+  },
+  "notes": "Wait at the big screen by the school entrance. Wednesday pickup is earlier (2:30 PM). Dropped home afterward: 1976 Hostetter Rd, San Jose, CA 95131.",
+  "defaultDriver": "d4"
+ },
+ {
+  "school": "Merryhill Capitol",
+  "address": "750 N Capitol Ave, San Jose, CA 95133",
+  "student": "Randall Lee",
+  "days": {
+   "mon": "16:15",
+   "tue": "16:15",
+   "wed": "16:15",
+   "thu": "16:15",
+   "fri": "16:15"
+  },
+  "notes": "Pickup window 4:15–4:30 PM. Door code 46780*, sign out code 6828. Ask the teacher if there's a worksheet. Driver varies by day — usually Peter, but the first Wednesday of each month it's 高师傅 instead (see monthly note).",
+  "defaultDriver": "d4"
+ },
+ {
+  "school": "Vinci Park",
+  "address": "1311 Vinci Park Way, San Jose, CA 95131",
+  "student": "Ethan Alcantara",
+  "days": {
+   "mon": "14:15",
+   "tue": "14:15",
+   "wed": "14:15",
+   "thu": "13:15",
+   "fri": "14:15"
+  },
+  "notes": "Cannot be late. Wednesday: picked up at the office instead of curb. Thursday pickup is earlier (1:15 PM).",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Piedmont Middle School",
+  "address": "955 Piedmont Rd, San Jose, CA 95132",
+  "student": "Ally Alcantara",
+  "days": {
+   "mon": "14:39",
+   "tue": "14:39",
+   "wed": "14:39",
+   "thu": "13:14",
+   "fri": "14:39"
+  },
+  "notes": "Phone 669-609-2354, dad's phone 702-849-6241. Thursday pickup is earlier (1:14 PM). Dropped home afterward: 899 N. King Rd, San Jose, CA 95133.",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Challenger",
+  "address": "711 E Gish Rd, San Jose, CA 95112",
+  "student": "Nathan Zhai",
+  "days": {
+   "mon": "14:50",
+   "tue": "14:50",
+   "wed": "14:50",
+   "thu": "14:50",
+   "fri": "14:50"
+  },
+  "notes": "White pickup card. Pickup window 2:50–3:10 PM.",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Challenger",
+  "address": "711 E Gish Rd, San Jose, CA 95112",
+  "student": "David Li",
+  "days": {
+   "mon": "14:50",
+   "tue": "14:50",
+   "wed": "14:50",
+   "thu": "14:50",
+   "fri": "14:50"
+  },
+  "notes": "White pickup card. Pickup window 2:50–3:10 PM.",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Challenger",
+  "address": "711 E Gish Rd, San Jose, CA 95112",
+  "student": "Evan Xin Zhang",
+  "days": {
+   "mon": "15:20",
+   "tue": "15:20",
+   "wed": "15:20",
+   "thu": "15:20",
+   "fri": "15:20"
+  },
+  "notes": "Blue pickup card. Pickup window 3:20–3:35 PM. Student loading point: Loop A.",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Challenger",
+  "address": "711 E Gish Rd, San Jose, CA 95112",
+  "student": "Nathan Zhang",
+  "days": {
+   "mon": "15:20",
+   "tue": "15:20",
+   "wed": "15:20",
+   "thu": null,
+   "fri": "15:20"
+  },
+  "notes": "Blue pickup card. Pickup window 3:20–3:35 PM. Student loading point: Loop A. Not on Thursday's route in the source schedule — confirm before Thursday pickup.",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Challenger",
+  "address": "711 E Gish Rd, San Jose, CA 95112",
+  "student": "Mia Ye",
+  "days": {
+   "mon": "15:35",
+   "tue": "15:35",
+   "wed": "15:35",
+   "thu": "15:35",
+   "fri": "15:35"
+  },
+  "notes": "Pink pickup card. Student loading point: Loop A.",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Marshall Pomeroy Elementary School",
+  "address": "1505 Escuela Parkway，Milpitas, CA 95035",
+  "student": "Damon Zheng",
+  "days": {
+   "mon": "14:16",
+   "tue": "14:16",
+   "wed": "14:16",
+   "thu": "14:16",
+   "fri": "14:16"
+  },
+  "notes": "",
+  "defaultDriver": "d6"
+ },
+ {
+  "school": "Majestic Way",
+  "address": "1855 Majestic Way, San Jose, CA 95132",
+  "student": "Ryan Wang",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "14:30",
+   "thu": "13:00",
+   "fri": "14:30"
+  },
+  "notes": "Thursday pickup is earlier (1:00 PM).",
+  "defaultDriver": "d6"
+ },
+ {
+  "school": "Majestic Way",
+  "address": "1855 Majestic Way, San Jose, CA 95132",
+  "student": "Ying Lyu",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "14:30",
+   "thu": "13:00",
+   "fri": "14:30"
+  },
+  "notes": "Thursday pickup is earlier (1:00 PM).",
+  "defaultDriver": "d6"
+ },
+ {
+  "school": "Morrill Middle School",
+  "address": "1970 Morrill Ave, San Jose, CA 95132",
+  "student": "Peter Lin",
+  "days": {
+   "mon": "14:40",
+   "tue": "14:40",
+   "wed": "14:40",
+   "thu": "13:15",
+   "fri": "14:40"
+  },
+  "notes": "Phone 669-263-5420. Thursday pickup is earlier (1:15 PM). Dropped home afterward: 1134 Whirlow Place, San Jose, CA 95131.",
+  "defaultDriver": "d6"
+ },
+ {
+  "school": "Vinci Park",
+  "address": "1311 Vinci Park Way, San Jose, CA 95131",
+  "student": "Anson Zheng",
+  "days": {
+   "mon": "14:35",
+   "tue": "14:35",
+   "wed": "14:35",
+   "thu": "13:15",
+   "fri": "14:35"
+  },
+  "notes": "Cannot be late. Thursday pickup is earlier (1:15 PM), combined with Ethan Alcantara's stop.",
+  "defaultDriver": "d1"
+ },
+ {
+  "school": "Merryhill Capitol",
+  "address": "750 N Capitol Ave, San Jose, CA 95133",
+  "student": "Rainie Xu",
+  "days": {
+   "mon": "14:45",
+   "tue": "14:45",
+   "wed": "14:45",
+   "thu": "14:45",
+   "fri": "14:45"
+  },
+  "notes": "Drive-thru pickup — must bring pickup card.",
+  "defaultDriver": "d1"
+ },
+ {
+  "school": "Millard McCollam",
+  "address": "3311 Lucian Ave, San Jose, CA 95127",
+  "student": "Nuo Han Yan",
+  "days": {
+   "mon": "14:51",
+   "tue": "14:51",
+   "wed": "14:51",
+   "thu": "13:36",
+   "fri": "14:51"
+  },
+  "notes": "Sits alone in front — cannot sit with other kids. Thursday pickup is earlier (1:36 PM).",
+  "defaultDriver": "d1"
+ },
+ {
+  "school": "Orchard School",
+  "address": "921 Fox Ln. CA 95131",
+  "student": "Jennie Li",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "12:30",
+   "thu": "14:30",
+   "fri": "14:30"
+  },
+  "notes": "Wednesday pickup is much earlier (12:30 PM).",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Orchard School",
+  "address": "921 Fox Ln. CA 95131",
+  "student": "Ryan Bao",
+  "days": {
+   "mon": "14:30",
+   "tue": "14:30",
+   "wed": "12:30",
+   "thu": "14:30",
+   "fri": "14:30"
+  },
+  "notes": "Wednesday pickup is much earlier (12:30 PM).",
+  "defaultDriver": "d3"
+ },
+ {
+  "school": "Mabel Mattos",
+  "address": "1750 McCandless Dr, Milpitas, CA 95035",
+  "student": "Ellie Zhang",
+  "days": {
+   "mon": null,
+   "tue": "14:25",
+   "wed": "14:25",
+   "thu": "14:25",
+   "fri": null
+  },
+  "notes": "Only picked up Tue/Wed/Thu — no pickup Mon/Fri.",
+  "defaultDriver": "d2"
+ }
+];
+
+// Special monthly schedule notes (recurring exceptions tied to a day-of-month rule,
+// not a specific date) — shown to admins separately from the weekly Mon–Fri grid.
+var MONTHLY_NOTES = [
+ {
+  "title": "First Wednesday of every month",
+  "detail": "Everything matches a regular Wednesday, with one change: 高师傅 (not Peter师傅) personally picks up Yuri Zheng at Marshall Pomeroy Elementary at 1:20 PM. All other students' Wednesday times and stops stay the same as shown above."
+ }
+];
+// ---- Real 7-driver roster: 高师傅, Peter师傅, James师傅, 陈爷爷, 烨老师, zoey老师, 黄老师. ----
+// Per admin request: all 35 kids are split across the 5 active drivers only
+// (高师傅, Peter师傅, James师傅, 陈爷爷, 烨老师). 黄老师 and zoey老师 are kept in the
+// roster but intentionally get zero students for now (earlyOnly / manual-assign
+// reserve) — the dropdown disables them for any pickup at or after 3:30 PM.
+// Real geocoded coordinates (OpenStreetMap/Nominatim) for every school + the KidAcademy
+// campus, keyed by the exact address string used in the spreadsheet data.
+var GEO = {"1134 Whirlow Place,San Jose,CA95131": {"lat": 37.3779268, "lng": -121.8704111}, "1285 Escuela Pkwy, Milpitas, CA 95035": {"lat": 37.4505958, "lng": -121.9021803}, "1311 Vinci Park Way, San Jose, CA 95131": {"lat": 37.3798832, "lng": -121.8728137}, "1401 Turlock Ln, San Jose, CA 95132": {"lat": 37.3998522, "lng": -121.8571704}, "1505 Escuela Parkway，Milpitas, CA 95035": {"lat": 37.4540927, "lng": -121.9021768}, "1750 McCandless Dr, Milpitas, CA 95035": {"lat": 37.405897, "lng": -121.8981418}, "1855 Majestic Way, San Jose, CA 95132": {"lat": 37.4108944, "lng": -121.8582089}, "1970 Morrill Ave, San Jose, CA 95132": {"lat": 37.4110587, "lng": -121.8692821}, "1976 Hostetter Rd,San Jose,Ca 95131": {"lat": 37.3900678, "lng": -121.8799091}, "2760 Trimble Rd, San Jose, CA 95132": {"lat": 37.408702, "lng": -121.8811834}, "3311 Lucian Ave, San Jose, CA 95127": {"lat": 37.3819426, "lng": -121.8333677}, "341 Great Mall Pkwy, Milpitas, CA 95035": {"lat": 37.4111104, "lng": -121.895324}, "711 E Gish Rd, San Jose, CA 95112": {"lat": 37.3673986, "lng": -121.9000331}, "750 N Capitol Ave, San Jose, CA 95133": {"lat": 37.3791262, "lng": -121.8497258}, "899 N.King Rd,San Jose,Ca 95131": {"lat": 37.368782, "lng": -121.8718872}, "921 Fox Ln. CA 95131": {"lat": 37.3895479, "lng": -121.9012208}, "955 Piedmont Rd, San Jose, CA 95132": {"lat": 37.3925967, "lng": -121.8457097}, "1715 Lundy Ave, Suite 128, San Jose, CA 95131": {"lat": 37.3878193, "lng": -121.887699}}
+;
+var CAMPUS_ADDRESS = "1715 Lundy Ave, Suite 128, San Jose, CA 95131";
+
+var DRIVERS = [
+  { id: "d1", label: "Driver A", name: "Driver A — 烨老师", short: "烨老师",
+    phone: "555-010-0001", route: "Vinci Park (Anson Zheng) → Merryhill Capitol (Rainie Xu) → Millard McCollam (Nuo Han Yan) — a short, tightly-clustered loop, ~15 min of driving between stops",
+    handle: "@烨老师", teacher: "烨老师", vehicle: "demo示例车 (placeholder — real vehicle TBD)" },
+  { id: "d2", label: "Driver B", name: "Driver B — 高师傅", short: "高师傅",
+    phone: "555-010-0002", route: "Marshall Pomeroy (Yuri Zheng) → Mabel Mattos (Aiden Chong, Ellie Zhang) → Ruskin Elementary cluster (11 kids)",
+    handle: "@高师傅", teacher: "高师傅", vehicle: "demo示例车 (placeholder — real vehicle TBD)" },
+  { id: "d3", label: "Driver C", name: "Driver C — James师傅", short: "James师傅",
+    phone: "555-010-0003", route: "Vinci Park (Ethan Alcantara) → Orchard School (Jennie Li, Ryan Bao) → Piedmont Middle (Ally Alcantara) → Challenger cluster (5 kids) — each leg under 10 min",
+    handle: "@James师傅", teacher: "James师傅", vehicle: "demo示例车 (placeholder — real vehicle TBD)" },
+  { id: "d4", label: "Driver D", name: "Driver D — Peter师傅", short: "Peter师傅",
+    phone: "555-010-0004", route: "Northwood (Taron Moore, Zoe Moore) → Stratford (Ellie Lin) → Milpitas High (Wenlong He, Cayla Lan) → Merryhill Capitol (Randall Lee)",
+    handle: "@Peter师傅", teacher: "Peter师傅", vehicle: "demo示例车 (placeholder — real vehicle TBD)" },
+  { id: "d5", label: "Driver E", name: "Driver E — 黄老师", short: "黄老师", earlyOnly: true,
+    phone: "555-010-0005", route: "No students assigned yet — held in reserve, early dismissal / manual assignment only",
+    handle: "@黄老师", teacher: "黄老师", vehicle: "demo示例车 (placeholder — real vehicle TBD)" },
+  { id: "d6", label: "Driver F", name: "Driver F — 陈爷爷", short: "陈爷爷",
+    phone: "555-010-0006", route: "Marshall Pomeroy (Damon Zheng) → Majestic Way (Ryan Wang, Ying Lyu) → Morrill Middle (Peter Lin)",
+    handle: "@陈爷爷", teacher: "陈爷爷", vehicle: "demo示例车 (placeholder — real vehicle TBD)" },
+  { id: "d7", label: "Driver G", name: "Driver G — zoey老师", short: "zoey老师", earlyOnly: true,
+    phone: "555-010-0007", route: "No students assigned yet — held in reserve, early dismissal / manual assignment only",
+    handle: "@zoey老师", teacher: "zoey老师", vehicle: "demo示例车 (placeholder — real vehicle TBD)" }
+];
+
+// ---- PLACEHOLDER after-school class catalog — real catalog/time slots to be backfilled ----
+var CLASSES = [
+  { em: "🎨", name: "Art", slot: "3:30–4:15 PM", days: "Mon / Wed" },
+  { em: "🎵", name: "Music", slot: "4:00–4:45 PM", days: "Tue / Thu" },
+  { em: "🎹", name: "Piano", slot: "4:15–5:00 PM", days: "Mon / Wed / Fri" },
+  { em: "🎻", name: "Violin", slot: "4:30–5:15 PM", days: "Tue / Thu" },
+  { em: "💃", name: "Dance", slot: "5:00–5:45 PM", days: "Mon / Fri" },
+  { em: "🥋", name: "Wushu / Martial Arts", slot: "5:15–6:00 PM", days: "Wed / Fri" }
+];
+
+// ---- Fallback driver-per-school map, only used if a record has no explicit ----
+// ---- defaultDriver (every current record does — see BASE_RECORDS above). ----
+// Several schools are served by more than one driver on different stops (e.g.
+// Marshall Pomeroy: Yuri Zheng -> 高师傅, Damon Zheng -> 陈爷爷), so routing is
+// decided per student via BASE_RECORDS[i].defaultDriver, not by this table alone.
+var ROUTE_BY_SCHOOL = {
+  "Mabel Mattos": "d2", "Marshall Pomeroy Elementary School": "d2", "Milpitas High School": "d4", "Stratford (Great Mall校区)": "d4",
+  "Millard McCollam": "d1", "Challenger": "d3",
+  "Vinci Park": "d3", "Northwood": "d4", "Orchard School": "d3", "Ruskin Elementary School": "d2",
+  "Merryhill Capitol": "d4", "Piedmont Middle School": "d3", "Majestic Way": "d6", "Morrill middle school": "d6"
+  // 黄老师 (d5) and zoey老师 (d7) have no default route here on purpose — they only
+  // take kids an admin assigns by hand.
+};
+
+var DAYS = [["mon","Mon"],["tue","Tue"],["wed","Wed"],["thu","Thu"],["fri","Fri"]];
+var STATUSES = [
+  { k:"scheduled", label:"Scheduled", cls:"st-scheduled" },
+  { k:"enroute", label:"Driver En Route", cls:"st-enroute" },
+  { k:"picked", label:"Picked Up", cls:"st-picked" },
+  { k:"arrived", label:"Arrived @ Academy", cls:"st-arrived" }
+];
+
+var todayIdx = Math.min(Math.max(new Date().getDay() - 1, 0), 4);
+var activeDay = DAYS[todayIdx][0]; // Pickups tab: always today's live schedule, never auto-advances
+var editingKey = null; // card currently in edit mode
+var editOpenedAt = 0; // timestamp an inline edit field was opened, to ignore the spurious iOS blur-echo
+
+// ---- Smart Summary day: after 7:00 PM, drivers are planning tomorrow's run, not today's,
+// so the Summary tab defaults one weekday ahead. Weekends roll forward to Monday. ----
+function computeSmartDay() {
+  var now = new Date();
+  var dow = now.getDay(); // 0=Sun..6=Sat
+  if (dow === 0 || dow === 6) return "mon"; // weekend: next school day is Monday
+  var idx = dow - 1; // 0=Mon..4=Fri
+  if (now.getHours() >= 19) idx = (idx + 1) % 5; // after 7 PM, roll to tomorrow (Fri -> Mon)
+  return DAYS[idx][0];
+}
+var summaryDay = computeSmartDay();
+var summaryIsSmartDefault = true; // true until the admin manually taps a different day
+
+var WEEKDAY_CN = ["日", "一", "二", "三", "四", "五", "六"]; // Date.getDay() 0=Sun..6=Sat
+// Calendar date (month/day + 周X) for a given DAYS key, counting forward from today —
+// so "Thu" resolves to tomorrow's actual date when today is Wed, next Thursday if today is Fri, etc.
+function dateForDayKey(dayKey) {
+  var now = new Date();
+  var monIdx = (now.getDay() + 6) % 7; // 0=Mon..6=Sun
+  var targetIdx = DAYS.findIndex(function (d) { return d[0] === dayKey; }); // 0=Mon..4=Fri
+  var offset = (targetIdx - monIdx + 7) % 7;
+  var d = new Date(now);
+  d.setDate(d.getDate() + offset);
+  return d;
+}
+function formatDateCN(dayKey) {
+  var d = dateForDayKey(dayKey);
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日 周" + WEEKDAY_CN[d.getDay()];
+}
+
+// Group a driver's pickups for a day into stops (one school/address = one stop),
+// matching the run-sheet format drivers actually use: time+school, address, kid count
+// and notes, then the kids' names — instead of one line per kid.
+function stopsForDriver(dayRecords, driverId, dayKey) {
+  dayKey = dayKey || summaryDay;
+  var mine = dayRecords.filter(function (r) { return driverIdForRecord(r) === driverId; });
+  var byStop = {};
+  var order = [];
+  mine.forEach(function (r) {
+    var sKey = r.school + "|" + r.address;
+    if (!byStop[sKey]) { byStop[sKey] = { school: r.school, address: r.address, time: r.days[dayKey], notes: [], students: [] }; order.push(sKey); }
+    var stop = byStop[sKey];
+    if (r.days[dayKey] && (!stop.time || r.days[dayKey] < stop.time)) stop.time = r.days[dayKey];
+    if (r.notes && stop.notes.indexOf(r.notes) === -1) stop.notes.push(r.notes);
+    stop.students.push(r.student);
+  });
+  order.sort(function (a, b) { return timeSortValue(byStop[a].time) - timeSortValue(byStop[b].time); });
+  return order.map(function (k) { return byStop[k]; });
+}
+
+function buildDriverRunSheet(d, stops, dayKey) {
+  var lines = [];
+  lines.push(d.short);
+  lines.push(d.handle);
+  lines.push("");
+  lines.push(formatDateCN(dayKey));
+  lines.push(d.teacher);
+  lines.push("【使用车辆：" + d.vehicle + "】");
+  lines.push("");
+  if (!stops.length) {
+    lines.push("（No pickups assigned for this day — placeholder run sheet）");
+  } else {
+    stops.forEach(function (s, i) {
+      lines.push((i + 1) + "）" + (formatTimeDisplay(s.time) || "—") + "，" + s.school);
+      lines.push("📍" + s.address);
+      var noteStr = s.notes.length ? "(" + s.notes.join("；") + ")" : "";
+      lines.push("【" + s.students.length + "个】" + noteStr);
+      lines.push("⭐️" + s.students.join("  "));
+      if (i < stops.length - 1) lines.push("");
+    });
+  }
+  return lines.join("\n");
+}
+
+function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+// Shared backend: one JSON blob on the server, hosted alongside this app, so an admin's
+// edits and a driver's pickup confirmations reach every device, not just the one that
+// made the change. CORS is open so both deployments (amemories.com, chipfoundryservices.com)
+// share the exact same backend. localStorage is kept as an instant-load/offline cache only.
+var SHARED_API = "https://www.amemories.com/kidacademy/api.php";
+var SHARED_KEY_TOPIC = { kidacademy_state: "state", kidacademy_edits: "edits", kidacademy_exceptions: "exceptions", kidacademy_absences: "absences", kidacademy_tracking: "tracking" };
+function set(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  var topic = SHARED_KEY_TOPIC[k];
+  if (!topic) return;
+  var patch = {}; patch[topic] = v;
+  fetch(SHARED_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) })
+    .then(function (r) { return r.json(); })
+    .then(applySharedState)
+    .catch(function () {}); // offline: local cache above still holds the change
+}
+function normalizeObj(x) { return (x && typeof x === "object" && !Array.isArray(x)) ? x : {}; }
+function applySharedState(remote) {
+  if (!remote) return;
+  edits = normalizeObj(remote.edits);
+  state = normalizeObj(remote.state);
+  exceptions = normalizeObj(remote.exceptions);
+  absences = normalizeObj(remote.absences);
+  tracking = normalizeObj(remote.tracking);
+  try {
+    localStorage.setItem("kidacademy_edits", JSON.stringify(edits));
+    localStorage.setItem("kidacademy_state", JSON.stringify(state));
+    localStorage.setItem("kidacademy_exceptions", JSON.stringify(exceptions));
+    localStorage.setItem("kidacademy_absences", JSON.stringify(absences));
+    localStorage.setItem("kidacademy_tracking", JSON.stringify(tracking));
+  } catch (e) {}
+}
+function fetchSharedState() {
+  return fetch(SHARED_API, { cache: "no-store" }).then(function (r) { return r.json(); }).then(applySharedState).catch(function () {});
+}
+
+// state: per-pickup assignment/status overrides, keyed by record id
+var state = get("kidacademy_state", {});
+// edits: admin-entered overrides to name / time / deletion ("smart schedule" exceptions),
+// keyed by record id. { student, days:{mon,tue,...}, cardDeleted }
+var edits = get("kidacademy_edits", {});
+// exceptions: a school's schedule for ONE specific calendar date only — a holiday,
+// early dismissal, etc — without touching the recurring weekday pattern.
+// Keyed "YYYY-MM-DD|School Name" -> { type: "closed" | "early", time: "HH:MM" }
+var exceptions = get("kidacademy_exceptions", {});
+// absences: a single kid's one-off leave for ONE specific date. Keyed "YYYY-MM-DD|recId" -> true
+var absences = get("kidacademy_absences", {});
+// tracking: each driver's last known live position, keyed by driver id -> {lat,lng,ts}
+var tracking = get("kidacademy_tracking", {});
+
+BASE_RECORDS.forEach(function (r, i) { r.id = "r" + i; });
+
+function effectiveRecord(rec) {
+  var e = edits[rec.id];
+  if (!e) return rec;
+  var out = { id: rec.id, school: rec.school, address: rec.address, notes: rec.notes,
+    student: e.student != null ? e.student : rec.student,
+    days: {} };
+  DAYS.forEach(function (d) {
+    var k = d[0];
+    out.days[k] = (e.days && Object.prototype.hasOwnProperty.call(e.days, k)) ? e.days[k] : rec.days[k];
+  });
+  out.cardDeleted = !!e.cardDeleted;
+  return out;
+}
+
+function allEffective() {
+  return BASE_RECORDS.map(effectiveRecord).filter(function (r) { return !r.cardDeleted; });
+}
+
+function defaultDriverId(rec) { return rec.defaultDriver || ROUTE_BY_SCHOOL[rec.school] || ""; }
+
+function isoDateForDay(dayKey) {
+  var d = dateForDayKey(dayKey);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function schoolExceptionOn(school, iso) { return exceptions[iso + "|" + school] || null; }
+function isAbsentOn(recId, iso) { return !!absences[iso + "|" + recId]; }
+function schoolsForDay(day) {
+  var seen = {}, list = [];
+  allEffective().forEach(function (r) {
+    if (r.days && r.days[day] && !seen[r.school]) { seen[r.school] = true; list.push(r.school); }
+  });
+  return list;
+}
+
+// Full roster for the day, INCLUDING absent kids and any early-dismissal time override —
+// used by the admin Pickups tab, where leave/exceptions need to stay visible, not hidden.
+// A fully-closed school is still excluded here: the exceptions panel itself is the visible
+// indicator for that, one line per school rather than N individual kid cards.
+function pickupsForDayAll(day) {
+  var iso = isoDateForDay(day);
+  return allEffective().filter(function (r) {
+    if (!r.days || !r.days[day]) return false;
+    var ex = schoolExceptionOn(r.school, iso);
+    return !(ex && ex.type === "closed");
+  }).map(function (r) {
+    var ex = schoolExceptionOn(r.school, iso);
+    if (ex && ex.type === "early" && ex.time) {
+      var r2 = Object.assign({}, r, { days: Object.assign({}, r.days) });
+      r2.days[day] = ex.time;
+      return r2;
+    }
+    return r;
+  });
+}
+
+// Actionable list for Summary / Route / driver views — same as above but also drops
+// anyone marked absent today, since a driver shouldn't be sent to a stop for a kid who
+// isn't coming in.
+function pickupsForDay(day) {
+  var iso = isoDateForDay(day);
+  return pickupsForDayAll(day).filter(function (r) { return !isAbsentOn(r.id, iso); });
+}
+
+function renderDayTabs() {
+  var el = document.getElementById("daytabs");
+  el.innerHTML = "";
+  DAYS.forEach(function (d) {
+    var b = document.createElement("button");
+    b.textContent = d[1];
+    if (d[0] === activeDay) b.className = "active";
+    b.onclick = function () { activeDay = d[0]; editingKey = null; renderAll(); };
+    el.appendChild(b);
+  });
+}
+
+function renderSummary() {
+  var today = pickupsForDay(activeDay);
+  var counts = { scheduled: 0, enroute: 0, picked: 0, arrived: 0 };
+  today.forEach(function (r) {
+    var st = (state[r.id] || {}).status || "scheduled";
+    counts[st] = (counts[st] || 0) + 1;
+  });
+  var el = document.getElementById("summary");
+  el.innerHTML = "";
+  [["Total", today.length], ["Picked Up", counts.picked + counts.arrived], ["Pending", counts.scheduled + counts.enroute]]
+    .forEach(function (s) {
+      var d = document.createElement("div");
+      d.className = "s";
+      d.innerHTML = '<div class="n">' + s[1] + '</div><div class="l">' + s[0] + '</div>';
+      el.appendChild(d);
+    });
+}
+
+function renderExceptionsPanel() {
+  var el = document.getElementById("exceptionsPanel");
+  var iso = isoDateForDay(activeDay);
+  var schools = schoolsForDay(activeDay);
+  if (!schools.length) { el.innerHTML = '<div class="empty">No schools scheduled for this day.</div>'; return; }
+  el.innerHTML = schools.map(function (school) {
+    var ex = schoolExceptionOn(school, iso) || { type: "normal" };
+    return '<div class="exception-row" data-ex-school="' + esc(school) + '">' +
+      '<div class="ex-school">' + esc(school) +
+        (ex.type === "closed" ? ' <span class="ex-badge closed">No School</span>' : '') +
+        (ex.type === "early" ? ' <span class="ex-badge early">Early @ ' + esc(formatTimeDisplay(ex.time) || ex.time || "?") + '</span>' : '') +
+      '</div>' +
+      '<select class="ex-type">' +
+        '<option value="normal"' + (ex.type === "normal" ? " selected" : "") + '>Normal</option>' +
+        '<option value="closed"' + (ex.type === "closed" ? " selected" : "") + '>No School Today</option>' +
+        '<option value="early"' + (ex.type === "early" ? " selected" : "") + '>Early Dismissal</option>' +
+      '</select>' +
+      (ex.type === "early" ? '<input type="text" class="ex-time" value="' + esc(ex.time || "") + '" placeholder="e.g. 13:30">' : '') +
+      '</div>';
+  }).join("");
+
+  el.querySelectorAll("[data-ex-school]").forEach(function (row) {
+    var school = row.getAttribute("data-ex-school");
+    row.querySelector(".ex-type").onchange = function (e) {
+      var type = e.target.value;
+      if (type === "normal") { delete exceptions[iso + "|" + school]; }
+      else if (type === "closed") { exceptions[iso + "|" + school] = { type: "closed" }; }
+      else { exceptions[iso + "|" + school] = { type: "early", time: "" }; }
+      set("kidacademy_exceptions", exceptions);
+      renderAll();
+    };
+    var timeInp = row.querySelector(".ex-time");
+    if (timeInp) {
+      timeInp.onblur = function () {
+        exceptions[iso + "|" + school] = { type: "early", time: timeInp.value.trim() };
+        set("kidacademy_exceptions", exceptions);
+        renderAll();
+      };
+      timeInp.onkeydown = function (e) { if (e.key === "Enter") timeInp.blur(); };
+    }
+  });
+}
+
+function renderRoster() {
+  var el = document.getElementById("roster");
+  el.innerHTML = "";
+  var iso = isoDateForDay(activeDay);
+  var today = pickupsForDayAll(activeDay).sort(function (a, b) {
+    return timeSortValue(a.days[activeDay]) - timeSortValue(b.days[activeDay]);
+  });
+  if (!today.length) {
+    el.innerHTML = '<div class="empty">No pickups scheduled for this day.</div>';
+    return;
+  }
+  today.forEach(function (rec) {
+    var key = rec.id;
+    var saved = state[key] || {};
+    var driverId = saved.driverOverride ? saved.driver : defaultDriverId(rec);
+    var status = saved.status || "scheduled";
+    var isAbsent = isAbsentOn(key, iso);
+    var card = document.createElement("div");
+    card.className = "card" + (isAbsent ? " is-absent" : "");
+
+    var statusDef = STATUSES.find(function (d) { return d.k === status; }) || STATUSES[0];
+    var editingName = editingKey === key + ":name";
+    var editingTime = editingKey === key + ":time";
+
+    var nameHtml = editingName
+      ? '<input type="text" class="inline-edit name-edit" data-name-key="' + key + '" value="' + esc(rec.student) + '">'
+      : '<div class="student" data-tap-name="' + key + '">' + esc(rec.student) + (isAbsent ? ' <span class="absent-badge">ON LEAVE</span>' : '') + '</div>';
+    var timeHtml = editingTime
+      ? '<input type="text" class="inline-edit time-edit" data-time-key="' + key + '" value="' + esc(rec.days[activeDay] || "") + '" placeholder="e.g. 14:15, blank = no pickup">'
+      : '<div class="time" data-tap-time="' + key + '">' + esc(formatTimeDisplay(rec.days[activeDay]) || "— tap to set") + '</div>';
+
+    card.innerHTML =
+      '<div class="row1">' +
+        '<div>' + nameHtml +
+        '<div class="school">' + esc(rec.school) + '</div>' +
+        '<div class="addr">' + esc(rec.address) + '</div></div>' +
+        timeHtml +
+      '</div>' +
+      (rec.notes ? '<div class="notes">📝 ' + esc(rec.notes) + '</div>' : '') +
+      '<div class="row2">' +
+        '<select class="driver" data-key="' + key + '">' +
+          '<option value="">Assign driver…</option>' +
+          DRIVERS.map(function (d) {
+            var tooLate = d.earlyOnly && !isEarlyEligible(rec, activeDay);
+            return '<option value="' + d.id + '"' + (driverId === d.id ? ' selected' : '') + (tooLate ? ' disabled' : '') + '>' +
+              esc(d.short) + (tooLate ? ' (only before 3:30 PM)' : '') + '</option>';
+          }).join("") +
+        '</select>' +
+        '<button class="status-btn ' + statusDef.cls + '" data-key="' + key + '">' + statusDef.label + '</button>' +
+        '<button class="absent-toggle' + (isAbsent ? ' active' : '') + '" data-absent="' + key + '">' + (isAbsent ? '🚫 Absent' : '🚫 Mark Absent') + '</button>' +
+        (edits[key] ? '<button class="iconbtn" data-reset="' + key + '">↺ Reset</button>' : '') +
+        '<button class="iconbtn danger" data-delete="' + key + '">Delete</button>' +
+      '</div>';
+
+    el.appendChild(card);
+  });
+
+  el.querySelectorAll("[data-absent]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-absent");
+      var ak = iso + "|" + k;
+      if (absences[ak]) delete absences[ak]; else absences[ak] = true;
+      set("kidacademy_absences", absences);
+      renderAll();
+    };
+  });
+
+  el.querySelectorAll("[data-tap-name]").forEach(function (b) {
+    b.onclick = function () {
+      editingKey = b.getAttribute("data-tap-name") + ":name";
+      renderRoster();
+      var inp = el.querySelector(".name-edit");
+      if (inp) { editOpenedAt = Date.now(); setTimeout(function () { inp.focus(); inp.select(); }, 60); }
+    };
+  });
+  el.querySelectorAll("[data-tap-time]").forEach(function (b) {
+    b.onclick = function () {
+      editingKey = b.getAttribute("data-tap-time") + ":time";
+      renderRoster();
+      var inp = el.querySelector(".time-edit");
+      if (inp) { editOpenedAt = Date.now(); setTimeout(function () { inp.focus(); inp.select(); }, 60); }
+    };
+  });
+  // iOS Safari can fire a spurious blur right after a programmatic focus that follows
+  // a DOM swap inside a tap handler (the tap's own event echo lands on the new input).
+  // Ignore any blur that happens within ~350ms of opening the field so the keyboard
+  // doesn't vanish before the admin can type; a real blur (tapping away) still saves.
+  el.querySelectorAll(".name-edit").forEach(function (inp) {
+    inp.onblur = function () { if (Date.now() - editOpenedAt < 350) { setTimeout(function () { inp.focus(); }, 0); return; } saveNameEdit(inp); renderRoster(); };
+    inp.onkeydown = function (e) { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { editingKey = null; renderRoster(); } };
+  });
+  el.querySelectorAll(".time-edit").forEach(function (inp) {
+    inp.onblur = function () { if (Date.now() - editOpenedAt < 350) { setTimeout(function () { inp.focus(); }, 0); return; } saveTimeEdit(inp); renderAll(); };
+    inp.onkeydown = function (e) { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { editingKey = null; renderRoster(); } };
+  });
+
+  el.querySelectorAll("select.driver").forEach(function (sel) {
+    sel.onchange = function () {
+      var k = sel.getAttribute("data-key");
+      state[k] = state[k] || {};
+      state[k].driver = sel.value;
+      state[k].driverOverride = true;
+      set("kidacademy_state", state);
+    };
+  });
+  el.querySelectorAll(".status-btn").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-key");
+      state[k] = state[k] || {};
+      var i = STATUSES.findIndex(function (d) { return d.k === (state[k].status || "scheduled"); });
+      state[k].status = STATUSES[(i + 1) % STATUSES.length].k;
+      set("kidacademy_state", state);
+      renderAll();
+    };
+  });
+  el.querySelectorAll("[data-delete]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-delete");
+      if (!confirm("Delete this student from the roster entirely? This removes them from every day, not just " + activeDay + ".")) return;
+      edits[k] = edits[k] || {};
+      edits[k].cardDeleted = true;
+      set("kidacademy_edits", edits);
+      editingKey = null;
+      renderAll();
+    };
+  });
+  el.querySelectorAll("[data-reset]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-reset");
+      if (!confirm("Undo every edit made to this student and restore the original spreadsheet schedule?")) return;
+      delete edits[k];
+      set("kidacademy_edits", edits);
+      editingKey = null;
+      renderAll();
+    };
+  });
+}
+
+function renderClasses() {
+  var el = document.getElementById("classes");
+  el.innerHTML = CLASSES.map(function (c) {
+    return '<div class="class-card"><div class="emoji">' + c.em + '</div><div class="name">' + esc(c.name) + '</div><div class="slot">' + esc(c.slot) + '</div><div class="slot">' + esc(c.days) + '</div></div>';
+  }).join("");
+}
+
+// The driver's current stop is just "the first of today's actionable pickups that
+// isn't picked/delivered yet" — derived straight from the shared `state`, so it needs
+// no separate pointer to keep in sync between the driver's phone and the admin's screen.
+function driverCurrentStopInfo(driverId, day) {
+  var recs = pickupsForDay(day).filter(function (r) { return driverIdForRecord(r) === driverId; })
+    .sort(function (a, b) { return timeSortValue(a.days[day]) - timeSortValue(b.days[day]); });
+  var idx = recs.findIndex(function (r) { var st = (state[r.id] || {}).status || "scheduled"; return st !== "picked" && st !== "arrived"; });
+  if (!recs.length) return { total: 0 };
+  if (idx === -1) return { done: true, total: recs.length };
+  return { rec: recs[idx], index: idx, total: recs.length };
+}
+
+// ================= Live Driver Status tab (admin) =================
+// Pulls together everything an admin asked for in one place: where is the driver right
+// now, how many kids picked up vs pending, what's the current/next stop, which way are
+// they heading, and a rough ETA back to campus — instead of checking the Drivers map,
+// the Route tab, and the Summary tab separately.
+function headingToCompass(deg) {
+  if (deg == null) return null;
+  var dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return dirs[Math.round(deg / 45) % 8];
+}
+function haversineMiles(lat1, lng1, lat2, lng2) {
+  var R = 3958.8, toRad = function (d) { return d * Math.PI / 180; };
+  var dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function timeAgoLabel(ts) {
+  var secs = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (secs < 60) return secs + "s ago";
+  var mins = Math.round(secs / 60);
+  if (mins < 60) return mins + "m ago";
+  return Math.round(mins / 60) + "h ago";
+}
+function renderLiveStatusTab() {
+  var el = document.getElementById("liveStatusList");
+  if (!el) return;
+  var day = DAYS[todayIdx][0];
+  var campusGeo = GEO[CAMPUS_ADDRESS];
+  el.innerHTML = DRIVERS.map(function (d) {
+    var recs = pickupsForDay(day).filter(function (r) { return driverIdForRecord(r) === d.id; })
+      .sort(function (a, b) { return timeSortValue(a.days[day]) - timeSortValue(b.days[day]); });
+    var idx = recs.findIndex(function (r) { var st = (state[r.id] || {}).status || "scheduled"; return st !== "picked" && st !== "arrived"; });
+    var total = recs.length;
+    var doneCount = idx === -1 ? total : idx;
+    var pendingCount = total - doneCount;
+    var current = idx === -1 ? null : recs[idx];
+    var next = (idx !== -1 && idx + 1 < recs.length) ? recs[idx + 1] : null;
+    var t = tracking[d.id];
+    var locLine, headingLine, etaLine, mapsLink = "";
+    if (t) {
+      var compass = headingToCompass(t.heading);
+      locLine = "Updated " + timeAgoLabel(t.ts) + " \u00B7 " + t.lat.toFixed(5) + ", " + t.lng.toFixed(5);
+      headingLine = compass ? ("Heading " + compass) : (t.speed ? "Moving (direction unknown)" : "Stationary / direction unknown");
+      if (campusGeo) {
+        var miles = haversineMiles(t.lat, t.lng, campusGeo.lat, campusGeo.lng);
+        var mins = Math.max(1, Math.round((miles / 22) * 60)); // ~22 mph assumed city avg — straight-line estimate, not real routing
+        etaLine = "~" + mins + " min back to campus (straight-line est., " + miles.toFixed(1) + " mi)";
+      } else { etaLine = "\u2014"; }
+      mapsLink = "https://www.google.com/maps?q=" + t.lat + "," + t.lng;
+    } else {
+      locLine = "Not sharing location \u2014 driver hasn't opened their page today";
+      headingLine = "\u2014";
+      etaLine = "\u2014";
+    }
+    return (
+      '<div class="card" style="margin:0 16px 12px;padding:14px 16px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<b>' + esc(d.name || d.short) + '</b>' +
+          '<span style="font-size:12px;font-weight:700;color:' + (t ? "#059669" : "#9CA3AF") + ';">' + (t ? "\u25CF LIVE" : "\u25CB OFFLINE") + '</span>' +
+        '</div>' +
+        '<div style="font-size:13px;color:#555;margin-bottom:4px;">' + esc(locLine) + (mapsLink ? ' \u00B7 <a href="' + mapsLink + '" target="_blank">map</a>' : '') + '</div>' +
+        '<div style="font-size:13px;color:#555;margin-bottom:4px;">' + esc(headingLine) + '</div>' +
+        '<div style="font-size:13px;color:#555;margin-bottom:8px;">' + esc(etaLine) + '</div>' +
+        '<div style="display:flex;gap:16px;font-size:13px;font-weight:700;margin-bottom:8px;">' +
+          '<span style="color:#059669;">\u2705 ' + doneCount + ' picked up</span>' +
+          '<span style="color:#D97706;">\u23F3 ' + pendingCount + ' pending</span>' +
+        '</div>' +
+        (current ? ('<div style="font-size:13px;"><b>Current stop:</b> ' + esc(current.student) + ' \u2014 ' + esc(current.school || "") + '</div>') : '<div style="font-size:13px;color:#059669;"><b>All stops done today.</b></div>') +
+        (next ? ('<div style="font-size:13px;"><b>Next stop:</b> ' + esc(next.student) + ' \u2014 ' + esc(next.school || "") + '</div>') : '') +
+      '</div>'
+    );
+  }).join("");
+}
+
+// Live map: every driver who has shared a location shows up as a car pin with their
+// name labeled above it, updating on the same 8s poll as everything else — this is what
+// lets an admin actually see "where is everyone right now", not just a timestamp.
+var liveMap = null, liveMapLayer = null;
+function renderLiveMap() {
+  var mapEl = document.getElementById("liveMap");
+  if (!window.L || !mapEl) return;
+  if (!liveMap) {
+    liveMap = L.map(mapEl, { zoomControl: true });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(liveMap);
+  }
+  if (liveMapLayer) liveMap.removeLayer(liveMapLayer);
+  liveMapLayer = L.layerGroup().addTo(liveMap);
+
+  var latlngs = [];
+  var liveCount = 0;
+  DRIVERS.forEach(function (d) {
+    var ping = tracking[d.id];
+    if (!ping) return;
+    liveCount++;
+    var ageSec = Math.round((Date.now() - ping.ts) / 1000);
+    var stale = ageSec > 300; // no update in 5+ minutes — still show the car, just dimmed
+    var icon = L.divIcon({
+      className: "leaflet-div-icon-pkg",
+      html: '<div class="car-marker' + (stale ? " stale" : "") + '"><div class="car-label">' + esc(d.short) + '</div><div class="car-emoji">🚗</div></div>',
+      iconSize: [100, 60], iconAnchor: [50, 34]
+    });
+    var marker = L.marker([ping.lat, ping.lng], { icon: icon }).addTo(liveMapLayer);
+    marker.bindPopup("<b>" + esc(d.short) + "</b><br>Updated " + (ageSec < 60 ? ageSec + "s" : Math.round(ageSec / 60) + "m") + " ago");
+    latlngs.push([ping.lat, ping.lng]);
+  });
+
+  var noteEl = document.getElementById("liveMapNote");
+  if (!liveCount) {
+    noteEl.textContent = "No drivers are currently sharing their location. A driver's location appears here automatically once they're logged in and their phone has location access.";
+  } else {
+    noteEl.textContent = liveCount + " of " + DRIVERS.length + " driver" + (DRIVERS.length === 1 ? "" : "s") + " currently sharing location. Updates every 8 seconds.";
+  }
+
+  if (latlngs.length > 1) {
+    liveMap.fitBounds(latlngs, { padding: [40, 40] });
+  } else if (latlngs.length === 1) {
+    liveMap.setView(latlngs[0], 13);
+  } else {
+    var campusGeo = GEO[CAMPUS_ADDRESS];
+    liveMap.setView(campusGeo ? [campusGeo.lat, campusGeo.lng] : [37.39, -121.88], 12);
+  }
+  setTimeout(function () { if (liveMap) liveMap.invalidateSize(); }, 150);
+}
+
+function renderDrivers() {
+  renderLiveMap();
+  var el = document.getElementById("driversList");
+  var today = DAYS[Math.min(Math.max(new Date().getDay() - 1, 0), 4)][0];
+  var nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  el.innerHTML = DRIVERS.map(function (d) {
+    var count = allEffective().filter(function (r) { return defaultDriverId(r) === d.id; }).length;
+    var ping = tracking[d.id];
+    var ageSec = ping ? Math.round((Date.now() - ping.ts) / 1000) : null;
+    var dotCls = ageSec == null ? "" : ageSec < 90 ? "fresh" : ageSec < 300 ? "stale" : "";
+    var liveText = ping ? ("Location updated " + (ageSec < 60 ? ageSec + "s" : Math.round(ageSec / 60) + "m") + " ago") : "No live location yet";
+    var info = driverCurrentStopInfo(d.id, today);
+    var stopText = !info.total ? "No pickups assigned today"
+      : info.done ? "All " + info.total + " pickups done for today"
+      : "Stop " + (info.index + 1) + "/" + info.total + ": " + esc(info.rec.student) + " @ " + formatTimeDisplay(info.rec.days[today]);
+    var late = info.rec && timeSortValue(info.rec.days[today]) + 10 < nowMin;
+    return '<div class="card"><div class="student">' + esc(d.short) + '</div><div class="school">' + esc(d.phone) + '</div>' +
+      '<div class="addr">' + esc(d.route) + '</div>' +
+      '<div class="notes">🧑‍🎓 ' + count + ' students on this route</div>' +
+      '<div class="live-row"><div class="live-dot ' + dotCls + '"></div>' + liveText + '</div>' +
+      '<div class="live-row">' + stopText + (late ? ' · <span class="late-flag">⚠️ Running late</span>' : '') + '</div>' +
+      '</div>';
+  }).join("");
+}
+
+function driverIdForRecord(rec) {
+  var saved = state[rec.id] || {};
+  return saved.driverOverride ? saved.driver : defaultDriverId(rec);
+}
+
+function renderSummaryDayTabs() {
+  var el = document.getElementById("summaryDaytabs");
+  el.innerHTML = "";
+  DAYS.forEach(function (d) {
+    var b = document.createElement("button");
+    b.textContent = d[1];
+    if (d[0] === summaryDay) b.className = "active";
+    b.onclick = function () { summaryDay = d[0]; summaryIsSmartDefault = false; renderSummaryByDriver(); };
+    el.appendChild(b);
+  });
+}
+
+function renderSmartBadge() {
+  var el = document.getElementById("smartBadge");
+  var dayLabel = DAYS.find(function (d) { return d[0] === summaryDay; })[1];
+  var todayKey = DAYS[Math.min(Math.max(new Date().getDay() - 1, 0), 4)][0];
+  var isWeekend = (new Date().getDay() === 0 || new Date().getDay() === 6);
+  if (!summaryIsSmartDefault) {
+    el.textContent = "📌 Showing " + dayLabel + " (manually selected).";
+  } else if (summaryDay !== todayKey || isWeekend) {
+    el.textContent = "🌙 It's after 7:00 PM — automatically showing tomorrow's (" + dayLabel + ") pickup plan for drivers.";
+  } else {
+    el.textContent = "☀️ Showing today's (" + dayLabel + ") pickup plan.";
+  }
+}
+
+function renderSummaryByDriver() {
+  // re-sync the smart default each time the tab is opened, in case time has passed 7 PM since page load
+  if (summaryIsSmartDefault) summaryDay = computeSmartDay();
+  renderSummaryDayTabs();
+  renderSmartBadge();
+
+  var el = document.getElementById("summaryByDriver");
+  var today = pickupsForDay(summaryDay);
+  var dayLabel = DAYS.find(function (d) { return d[0] === summaryDay; })[1];
+  var dateLabel = formatDateCN(summaryDay);
+  el.innerHTML = "";
+  DRIVERS.forEach(function (d) {
+    var stops = stopsForDriver(today, d.id);
+    var kidCount = stops.reduce(function (n, s) { return n + s.students.length; }, 0);
+    var card = document.createElement("div");
+    card.className = "driver-sum-card";
+    var stopsHtml = stops.length ? stops.map(function (s, i) {
+      return '<div class="sum-line"><b>' + (i + 1) + '）' + esc(formatTimeDisplay(s.time) || '—') + '，' + esc(s.school) + '</b>' +
+        '<span>📍' + esc(s.address) + '</span>' +
+        '<span>【' + s.students.length + '个】' + (s.notes.length ? esc('(' + s.notes.join('；') + ')') : '') + '</span>' +
+        '<span>⭐️' + esc(s.students.join('  ')) + '</span></div>';
+    }).join("") : '<div class="sum-line"><span>No pickups assigned for ' + esc(dayLabel) + '.</span></div>';
+    card.innerHTML =
+      '<h3>' + esc(d.short) + '</h3>' +
+      '<div class="meta">' + esc(d.route) + ' · ' + esc(dateLabel) + ' · ' + kidCount + ' kid' + (kidCount === 1 ? '' : 's') + ' · ' + stops.length + ' stop' + (stops.length === 1 ? '' : 's') + '</div>' +
+      stopsHtml +
+      '<button class="copybtn" data-copy="' + d.id + '">📋 Copy ' + esc(d.short) + "'s run sheet</button>";
+    el.appendChild(card);
+  });
+
+  el.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.onclick = function () {
+      var did = btn.getAttribute("data-copy");
+      var d = DRIVERS.find(function (x) { return x.id === did; });
+      var stops = stopsForDriver(today, did);
+      var text = buildDriverRunSheet(d, stops, summaryDay);
+      var done = function () {
+        btn.textContent = '✅ Copied!';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = '📋 Copy ' + d.short + "'s run sheet";
+          btn.classList.remove('copied');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    };
+  });
+}
+
+function fallbackCopy(text, cb) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+function esc(s) {
+  if (s == null) return "";
+  return String(s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; });
+}
+
+// Display times the way the driver run-sheets are actually written: "2:35", not "14:35".
+// Pickups are always afternoon, so the 24h value is stored for correct day-to-day sorting,
+// but shown without the 24h hour / leading zero. Ranges like "3:00-3:10" or notes like
+// "2:30-3:00 待定" aren't touched since they're already in that short form.
+function formatTimeDisplay(t) {
+  if (!t) return t;
+  var m = String(t).match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return t;
+  var h = parseInt(m[1], 10);
+  if (h > 12) h -= 12;
+  if (h === 0) h = 12;
+  return h + ":" + m[2];
+}
+
+// Parses a stored pickup time ("14:35") into minutes-since-midnight for the 3:30 PM
+// cutoff check. Ranges/free text ("3:00-3:10", "2:30-3:00 待定") return null — treated
+// as NOT early-eligible, since we can't be sure the pickup finishes before 3:30 PM.
+function timeMinutes(t) {
+  var m = String(t || "").match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+function isEarlyEligible(rec, day) {
+  var mins = timeMinutes(rec.days[day]);
+  return mins !== null && mins < 15 * 60 + 30; // before 3:30 PM
+}
+
+// Every stop list a driver sees — Pickups roster, Summary stops, Route packages/map/
+// directions — must be ordered strictly earliest-to-latest so a driver can read it
+// top-to-bottom and go. Plain localeCompare on the raw strings is NOT safe here: some
+// pickup times are clean 24h values ("14:35") but a few were typed as free-text ranges
+// ("2:50-3:10", "3:00-3:10") and never normalized, so string comparison shoves every one
+// of those to the very end of the list regardless of their real time. This parses the
+// leading time of EITHER format (using a range's start time) into minutes-since-midnight,
+// applying the same "before 8 => PM" convention used everywhere else in this app, so a
+// 2:50 PM range-time correctly sorts between 1:51 PM and 3:30 PM instead of after 5 PM.
+function timeSortValue(t) {
+  var m = String(t || "").match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return Infinity; // unparseable — push to the end rather than crash the sort
+  var h = parseInt(m[1], 10), mins = parseInt(m[2], 10);
+  if (h < 8) h += 12;
+  return h * 60 + mins;
+}
+
+// Shared by the Pickups tab's inline name/time editor AND the Route tab's package-name
+// editor — both edit the same `edits` record, just from different screens. Callers are
+// responsible for re-rendering whichever view(s) are currently visible afterward.
+function saveNameEdit(inp) {
+  var k = inp.getAttribute("data-name-key");
+  var name = inp.value.trim();
+  edits[k] = edits[k] || {};
+  edits[k].student = name;
+  set("kidacademy_edits", edits);
+  editingKey = null;
+}
+function saveTimeEdit(inp) {
+  var k = inp.getAttribute("data-time-key");
+  var time = inp.value.trim();
+  edits[k] = edits[k] || {};
+  edits[k].days = edits[k].days || {};
+  edits[k].days[activeDay] = time || null;
+  set("kidacademy_edits", edits);
+  editingKey = null;
+}
+
+// ================= Real-Time Routing tab (5th tab) =================
+// Delivery-style view for drivers: each kid is a numbered "package" pin on a real map,
+// in pickup order, with a tap-to-advance status (Pending -> En Route -> Picked Up ->
+// Delivered) that shares the same `state` object as the Pickups tab — updating one
+// updates the other. A driver can be sent a direct link (?tab=route&driver=d2&day=wed)
+// that opens straight to their own route with no login.
+var routeDriverId = DRIVERS[1].id; // default to the first general-route driver
+var routeDay = DAYS[todayIdx][0]; // always real "today" by default — this is a live driver view, not a planning view
+var routeMap = null, routeMapLayer = null;
+var routeMarkerByRecId = {}; // recId -> Leaflet marker, so tapping a package card can jump the map to it
+
+function routeRecordsForDriver() {
+  return pickupsForDay(routeDay)
+    .filter(function (r) { return driverIdForRecord(r) === routeDriverId; })
+    .sort(function (a, b) { return timeSortValue(a.days[routeDay]) - timeSortValue(b.days[routeDay]); });
+}
+
+function renderRouteDriverPills() {
+  var el = document.getElementById("routeDriverPills");
+  el.innerHTML = "";
+  DRIVERS.forEach(function (d) {
+    var b = document.createElement("button");
+    b.textContent = d.short;
+    if (d.id === routeDriverId) b.className = "active";
+    b.onclick = function () { routeDriverId = d.id; renderRouteTab(); };
+    el.appendChild(b);
+  });
+}
+
+function renderRouteDayTabs() {
+  var el = document.getElementById("routeDaytabs");
+  el.innerHTML = "";
+  DAYS.forEach(function (d) {
+    var b = document.createElement("button");
+    b.textContent = d[1];
+    if (d[0] === routeDay) b.className = "active";
+    b.onclick = function () { routeDay = d[0]; renderRouteTab(); };
+    el.appendChild(b);
+  });
+}
+
+function pkgEmoji(status) {
+  return status === "arrived" ? "✅" : status === "picked" ? "📦" : status === "enroute" ? "🚚" : "📦";
+}
+
+function renderRouteMap(mapElId) {
+  var mapEl = document.getElementById(mapElId || "routeMap");
+  if (!window.L || !mapEl) return;
+  if (!routeMap) {
+    routeMap = L.map(mapEl, { zoomControl: true });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(routeMap);
+  }
+  if (routeMapLayer) { routeMap.removeLayer(routeMapLayer); }
+  routeMapLayer = L.layerGroup().addTo(routeMap);
+  routeMarkerByRecId = {};
+
+  var recs = routeRecordsForDriver();
+  var campusGeo = GEO[CAMPUS_ADDRESS];
+  var latlngs = [];
+  if (campusGeo) {
+    var campusIcon = L.divIcon({ className: "leaflet-div-icon-pkg", html: '<div class="pkg-pin" style="background:#111;"><span>🏫</span></div>', iconSize: [30, 30], iconAnchor: [15, 30] });
+    L.marker([campusGeo.lat, campusGeo.lng], { icon: campusIcon }).addTo(routeMapLayer).bindPopup("<b>KidAcademy Campus</b><br>" + CAMPUS_ADDRESS);
+    latlngs.push([campusGeo.lat, campusGeo.lng]);
+  }
+
+  // The driver's own live position — same car-with-name-label marker as the admin's
+  // Live Driver Map, but scoped to just this one driver so it shows up right alongside
+  // their numbered stops instead of only on a separate tab.
+  var ping = tracking[routeDriverId];
+  if (ping) {
+    var driverObj = DRIVERS.find(function (d) { return d.id === routeDriverId; });
+    var ageSec = Math.round((Date.now() - ping.ts) / 1000);
+    var carIcon = L.divIcon({
+      className: "leaflet-div-icon-pkg",
+      html: '<div class="car-marker' + (ageSec > 300 ? " stale" : "") + '"><div class="car-label">' + esc(driverObj ? driverObj.short : "") + '</div><div class="car-emoji">🚗</div></div>',
+      iconSize: [100, 60], iconAnchor: [50, 34]
+    });
+    L.marker([ping.lat, ping.lng], { icon: carIcon }).addTo(routeMapLayer)
+      .bindPopup("<b>" + esc(driverObj ? driverObj.short : "") + "</b><br>Updated " + (ageSec < 60 ? ageSec + "s" : Math.round(ageSec / 60) + "m") + " ago");
+    latlngs.push([ping.lat, ping.lng]);
+  }
+
+  recs.forEach(function (r, i) {
+    var geo = GEO[r.address];
+    if (!geo) return;
+    var st = (state[r.id] || {}).status || "scheduled";
+    var icon = L.divIcon({
+      className: "leaflet-div-icon-pkg",
+      html: '<div class="pkg-pin' + (st === "arrived" ? " done" : "") + '"><span>' + (i + 1) + '</span></div>',
+      iconSize: [30, 30], iconAnchor: [15, 30]
+    });
+    var popup = "<b>" + (i + 1) + "） " + esc(r.student) + "</b><br>" + esc(r.school) + "<br>" +
+      formatTimeDisplay(r.days[routeDay]) + " · " + pkgEmoji(st) + " " + (STATUSES.find(function (s) { return s.k === st; }) || STATUSES[0]).label;
+    var marker = L.marker([geo.lat, geo.lng], { icon: icon }).addTo(routeMapLayer).bindPopup(popup);
+    routeMarkerByRecId[r.id] = marker;
+    latlngs.push([geo.lat, geo.lng]);
+  });
+  if (campusGeo) latlngs.push([campusGeo.lat, campusGeo.lng]); // back to campus, closing the loop
+  if (latlngs.length > 1) {
+    L.polyline(latlngs, { color: "#7B61FF", weight: 3, opacity: 0.7, dashArray: "6 6" }).addTo(routeMapLayer);
+    routeMap.fitBounds(latlngs, { padding: [24, 24] });
+  } else if (latlngs.length === 1) {
+    routeMap.setView(latlngs[0], 13);
+  } else {
+    routeMap.setView([37.39, -121.88], 11);
+  }
+  setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 150);
+}
+
+// Lets a driver tap package #1, #2, #3... on the list and have the map jump straight to
+// that kid's pin, zoomed in, with its popup already open — so switching between kids is
+// a single tap instead of hunting for the right pin on a zoomed-out overview map.
+function focusRouteMarker(recId) {
+  var marker = routeMarkerByRecId[recId];
+  if (!routeMap || !marker) return;
+  routeMap.setView(marker.getLatLng(), 16, { animate: true });
+  setTimeout(function () { marker.openPopup(); }, 350);
+}
+
+function renderRoutePackages() {
+  var recs = routeRecordsForDriver();
+  var titleEl = document.getElementById("routeListTitle");
+  var dayLabel = DAYS.find(function (d) { return d[0] === routeDay; })[1];
+  var driverShort = (DRIVERS.find(function (d) { return d.id === routeDriverId; }) || {}).short || "";
+  titleEl.textContent = driverShort + " · " + dayLabel + " · " + recs.length + (recs.length === 1 ? " stop" : " stops");
+
+  var el = document.getElementById("routePackages");
+  if (!recs.length) {
+    el.innerHTML = '<div class="empty">No pickups assigned to this driver for ' + esc(dayLabel) + '.</div>';
+    return;
+  }
+  el.innerHTML = recs.map(function (r, i) {
+    var st = (state[r.id] || {}).status || "scheduled";
+    var statusDef = STATUSES.find(function (d) { return d.k === st; }) || STATUSES[0];
+    var isEditingName = editingKey === r.id + ":name";
+    var titleHtml = isEditingName
+      ? '<input type="text" class="inline-edit name-edit pkg-name-edit" data-name-key="' + r.id + '" value="' + esc(r.student) + '">'
+      : '<div class="pkg-title" data-tap-name="' + r.id + '">' + pkgEmoji(st) + ' ' + esc(r.student) + '</div>';
+    return '<div class="pkg-card">' +
+      '<div class="pkg-head"><div class="pkg-num" data-focus-key="' + r.id + '" title="Tap to locate on map">' + (i + 1) + '</div>' + titleHtml + '</div>' +
+      '<div class="pkg-sub">' + esc(r.school) + ' · 📍' + esc(r.address) + '</div>' +
+      '<div class="pkg-sub">' + formatTimeDisplay(r.days[routeDay]) + (r.notes ? ' · 📝 ' + esc(r.notes) : '') + '</div>' +
+      '<button class="pkg-status status-btn ' + statusDef.cls + '" data-pkgkey="' + r.id + '">' + statusDef.label + '</button>' +
+      '</div>';
+  }).join("");
+
+  el.querySelectorAll("[data-tap-name]").forEach(function (b) {
+    b.onclick = function () {
+      editingKey = b.getAttribute("data-tap-name") + ":name";
+      renderRoutePackages();
+      var inp = el.querySelector(".pkg-name-edit");
+      if (inp) { editOpenedAt = Date.now(); setTimeout(function () { inp.focus(); inp.select(); }, 60); }
+    };
+  });
+  el.querySelectorAll("[data-focus-key]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-focus-key");
+      document.getElementById("routeMap").scrollIntoView({ behavior: "smooth", block: "center" });
+      focusRouteMarker(k);
+    };
+  });
+  el.querySelectorAll(".pkg-name-edit").forEach(function (inp) {
+    inp.onblur = function () {
+      if (Date.now() - editOpenedAt < 350) { setTimeout(function () { inp.focus(); }, 0); return; }
+      saveNameEdit(inp);
+      renderRoutePackages();
+      renderRouteMap();
+    };
+    inp.onkeydown = function (e) { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { editingKey = null; renderRoutePackages(); } };
+  });
+
+  el.querySelectorAll("[data-pkgkey]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-pkgkey");
+      state[k] = state[k] || {};
+      var i = STATUSES.findIndex(function (d) { return d.k === (state[k].status || "scheduled"); });
+      state[k].status = STATUSES[(i + 1) % STATUSES.length].k;
+      set("kidacademy_state", state);
+      renderRouteTab();
+    };
+  });
+}
+
+function buildGoogleMapsLink() {
+  // One waypoint per STOP (school/address), not per kid — several kids at the same
+  // school would otherwise repeat that address and blow past Google's waypoint limit.
+  var stops = stopsForDriver(pickupsForDay(routeDay), routeDriverId, routeDay);
+  var addrs = [CAMPUS_ADDRESS].concat(stops.map(function (s) { return s.address; })).concat([CAMPUS_ADDRESS]);
+  var origin = encodeURIComponent(addrs[0]);
+  var destination = encodeURIComponent(addrs[addrs.length - 1]);
+  var waypoints = addrs.slice(1, -1).map(encodeURIComponent).join("|");
+  return "https://www.google.com/maps/dir/?api=1&origin=" + origin + "&destination=" + destination +
+    (waypoints ? "&waypoints=" + waypoints : "") + "&travelmode=driving";
+}
+
+function renderRouteTab() {
+  renderRouteDriverPills();
+  renderRouteDayTabs();
+  renderRouteMap();
+  renderRoutePackages();
+}
+
+document.getElementById("routeGmapsBtn").onclick = function () {
+  window.open(buildGoogleMapsLink(), "_blank");
+};
+document.getElementById("routeLinkBtn").onclick = function () {
+  var url = location.origin + location.pathname + "?tab=route&driver=" + routeDriverId + "&day=" + routeDay;
+  var btn = document.getElementById("routeLinkBtn");
+  var done = function () {
+    var old = btn.textContent;
+    btn.textContent = "✅ Link copied!";
+    setTimeout(function () { btn.textContent = old; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url, done); });
+  } else {
+    fallbackCopy(url, done);
+  }
+};
+
+// ================= Driver Shell (role: driver) =================
+// A driver only ever sees today, one stop at a time: confirm the current pickup with
+// a single checkmark, then explicitly choose whether to head back to campus (dropping
+// off everyone picked up so far) or go straight to the next pickup — matching "司机接到
+// 一个学生，打勾确认已接到，再进行一下趟接送，选择回飞腾或者直接进行下一趟接送".
+var driverChoicePending = null; // record id currently showing the Head to Campus / Next Pickup choice
+
+function startDriverTracking(driverId) {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.watchPosition(function (pos) {
+    tracking[driverId] = {
+      lat: pos.coords.latitude, lng: pos.coords.longitude,
+      heading: (typeof pos.coords.heading === "number" && !isNaN(pos.coords.heading)) ? pos.coords.heading : null,
+      speed: (typeof pos.coords.speed === "number" && !isNaN(pos.coords.speed)) ? pos.coords.speed : null,
+      ts: Date.now()
+    };
+    set("kidacademy_tracking", tracking); // also pushes to the shared backend so admin sees it live
+  }, function () {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+}
+
+function renderDriverShell() {
+  var iso = isoDateForDay(routeDay);
+  var all = pickupsForDayAll(routeDay)
+    .filter(function (r) { return driverIdForRecord(r) === routeDriverId; })
+    .sort(function (a, b) { return timeSortValue(a.days[routeDay]) - timeSortValue(b.days[routeDay]); });
+
+  renderRouteMap("routeMapDriver");
+
+  document.getElementById("driverGmapsBtn").onclick = function () {
+    var current = driverCurrentStopInfo(routeDriverId, routeDay);
+    var url = current.rec
+      ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(current.rec.address) + "&travelmode=driving"
+      : buildGoogleMapsLink();
+    window.open(url, "_blank");
+  };
+
+  var bannerEl = document.getElementById("driverBanner");
+  var anyPicked = all.some(function (r) { return (state[r.id] || {}).status === "picked"; });
+  if (!anyPicked) { bannerEl.style.display = "none"; }
+
+  var titleEl = document.getElementById("driverProgressTitle");
+  var doneCount = all.filter(function (r) { var st = (state[r.id] || {}).status || "scheduled"; return st === "picked" || st === "arrived"; }).length;
+  titleEl.textContent = doneCount + " / " + all.length + " done today";
+
+  var firstPendingIdx = all.findIndex(function (r) {
+    var st = (state[r.id] || {}).status || "scheduled";
+    return st !== "picked" && st !== "arrived" && !isAbsentOn(r.id, iso);
+  });
+
+  var el = document.getElementById("driverStops");
+  if (!all.length) {
+    el.innerHTML = '<div class="empty">No pickups assigned to you today.</div>';
+  } else {
+    el.innerHTML = all.map(function (r, i) {
+      var st = (state[r.id] || {}).status || "scheduled";
+      var absent = isAbsentOn(r.id, iso);
+      var done = st === "picked" || st === "arrived";
+      var isCurrent = i === firstPendingIdx;
+      var showChoice = driverChoicePending === r.id;
+      var cls = absent ? "skip" : done ? "done" : isCurrent ? "current" : "";
+      var label = absent ? "🚫 ON LEAVE — SKIP" : done ? "✅ PICKED UP" : isCurrent ? "👉 CURRENT STOP" : "UPCOMING";
+      return '<div class="stop-card ' + cls + '">' +
+        '<div class="stop-label">' + (i + 1) + '. ' + label + '</div>' +
+        '<h3>' + esc(r.student) + '</h3>' +
+        '<div class="pkg-sub" style="margin-left:0;">' + esc(r.school) + ' · 📍' + esc(r.address) + '</div>' +
+        '<div class="pkg-sub" style="margin-left:0;">' + formatTimeDisplay(r.days[routeDay]) + (r.notes ? ' · 📝 ' + esc(r.notes) : '') + '</div>' +
+        (isCurrent && !showChoice ? '<button class="confirm-btn" data-confirm="' + r.id + '">✅ Picked Up</button>' : '') +
+        (showChoice ? '<div class="next-choice"><button class="home-btn" data-choice-home="1">🏫 Head to Campus</button><button class="next-btn" data-choice-next="1">➡️ Next Pickup</button></div>' : '') +
+        '</div>';
+    }).join("");
+  }
+
+  el.querySelectorAll("[data-confirm]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-confirm");
+      state[k] = state[k] || {};
+      state[k].status = "picked";
+      set("kidacademy_state", state);
+      driverChoicePending = k;
+      renderDriverShell();
+    };
+  });
+  var homeBtn = el.querySelector("[data-choice-home]");
+  if (homeBtn) homeBtn.onclick = function () {
+    all.forEach(function (r) { if ((state[r.id] || {}).status === "picked") state[r.id].status = "arrived"; });
+    set("kidacademy_state", state);
+    driverChoicePending = null;
+    document.getElementById("driverBanner").style.display = "block";
+    document.getElementById("driverBanner").textContent = "🏫 Dropped off at campus. Resume when you head out for the next run.";
+    renderDriverShell();
+  };
+  var nextBtn = el.querySelector("[data-choice-next]");
+  if (nextBtn) nextBtn.onclick = function () { driverChoicePending = null; renderDriverShell(); };
+}
+
+function renderAll() {
+  renderDayTabs();
+  renderSummary();
+  renderExceptionsPanel();
+  renderRoster();
+  renderDrivers();
+  renderSummaryByDriver();
+  var liveView = document.getElementById("view-live");
+  if (liveView && liveView.classList.contains("active")) renderLiveStatusTab();
+}
+
+function switchToTab(viewName) {
+  var targetBtn = document.querySelector('.bottomnav button[data-view="' + viewName + '"]');
+  if (!targetBtn) return;
+  document.querySelectorAll(".bottomnav button").forEach(function (x) { x.classList.remove("active"); });
+  document.querySelectorAll(".view").forEach(function (x) { x.classList.remove("active"); });
+  targetBtn.classList.add("active");
+  document.getElementById("view-" + viewName).classList.add("active");
+  if (viewName === "summary") renderSummaryByDriver();
+  if (viewName === "route") renderRouteTab();
+  if (viewName === "drivers") renderLiveMap(); // Leaflet mis-sizes a map created while its container was display:none
+  if (viewName === "live") renderLiveStatusTab();
+}
+
+document.querySelectorAll(".bottomnav button").forEach(function (b) {
+  b.onclick = function () { switchToTab(b.getAttribute("data-view")); };
+});
+
+// ================= Role-based login gate =================
+// Demo-level PINs only (no real backend auth) — this is an internal scheduling tool,
+// not a public service. PINs live only in the PINS object below (not shown on screen,
+// not in a code comment) — update them there when they need to change. The ROLE is what actually
+// changes what's shown: an "admin" sees every tab built so far; a "driver" sees none of
+// that — just their own focused, one-stop-at-a-time route for today.
+//
+// This is an ON-SCREEN KEYPAD, not a text input, on purpose: three rounds of trying to
+// fix a real <input> inside the miniprogram's nested webview all failed on a real
+// iPhone — the native keyboard shook open/closed in a loop and never usably appeared.
+// Tapping number buttons never summons the OS keyboard at all, so that whole class of
+// bug can't happen here regardless of what the surrounding webview does.
+var PINS = { admin: "7999", driver: "2345" };
+var pendingRole = null;
+var pinEntered = "";
+
+document.querySelectorAll(".role-btn").forEach(function (b) {
+  b.onclick = function () {
+    pendingRole = b.getAttribute("data-role");
+    pinEntered = "";
+    document.getElementById("roleButtons").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("loginFormTitle").textContent = (pendingRole === "admin" ? "🟢 Admin Login" : "🔵 Driver Login"); // PIN is never shown on screen
+    document.getElementById("loginError").textContent = "";
+    renderPinDots();
+  };
+});
+document.getElementById("loginBack").onclick = function () {
+  pendingRole = null;
+  pinEntered = "";
+  document.getElementById("loginForm").style.display = "none";
+  document.getElementById("roleButtons").style.display = "flex";
+};
+
+function renderPinDots() {
+  document.querySelectorAll("#pinDots span").forEach(function (dot, i) {
+    dot.classList.toggle("filled", i < pinEntered.length);
+  });
+}
+
+document.querySelectorAll("#pinPad [data-pin]").forEach(function (b) {
+  b.onclick = function () {
+    var v = b.getAttribute("data-pin");
+    document.getElementById("loginError").textContent = "";
+    if (v === "clear") { pinEntered = ""; }
+    else if (v === "back") { pinEntered = pinEntered.slice(0, -1); }
+    else if (pinEntered.length < 4) { pinEntered += v; }
+    renderPinDots();
+    if (pinEntered.length === 4) { attemptLogin(); }
+  };
+});
+
+function attemptLogin() {
+  if (pinEntered === PINS[pendingRole]) {
+    localStorage.setItem("kidacademy_role", pendingRole);
+    if (pendingRole === "driver") {
+      document.getElementById("loginForm").style.display = "none";
+      showDriverPickStep();
+    } else {
+      startApp("admin");
+    }
+  } else {
+    document.getElementById("loginError").textContent = "Incorrect PIN.";
+    pinEntered = "";
+    renderPinDots();
+  }
+}
+
+function showDriverPickStep() {
+  var el = document.getElementById("driverPickPills");
+  el.innerHTML = DRIVERS.map(function (d) {
+    return '<button data-pick-driver="' + d.id + '"><span class="dpr-ava">' + esc((d.short || d.name || "?").slice(0, 1)) + '</span>' + esc(d.name || d.short) + '</button>';
+  }).join("");
+  el.querySelectorAll("[data-pick-driver]").forEach(function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute("data-pick-driver");
+      localStorage.setItem("kidacademy_my_driver_id", id);
+      startApp("driver", id);
+    };
+  });
+  document.getElementById("driverPickStep").style.display = "block";
+}
+
+function logout() {
+  localStorage.removeItem("kidacademy_role");
+  localStorage.removeItem("kidacademy_my_driver_id");
+  location.reload();
+}
+document.getElementById("logoutBtn").onclick = logout;
+document.getElementById("driverLogoutBtn").onclick = logout;
+
+function startApp(role, driverId) {
+  document.getElementById("loginGate").style.display = "none";
+  fetchSharedState().then(function () {
+    if (role === "admin") {
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("roleBadge").textContent = "· Admin";
+      renderAll();
+      renderClasses();
+      // Deep-link support: a shared link like ?tab=route&driver=d2&day=wed opens
+      // straight to that driver's route within the admin console.
+      var params = new URLSearchParams(location.search);
+      var driverParam = params.get("driver");
+      var dayParam = params.get("day");
+      if (driverParam && DRIVERS.some(function (d) { return d.id === driverParam; })) routeDriverId = driverParam;
+      if (dayParam && DAYS.some(function (d) { return d[0] === dayParam; })) routeDay = dayParam;
+      if (params.get("tab") === "route") switchToTab("route");
+    } else {
+      document.getElementById("driverShell").style.display = "block";
+      var d = DRIVERS.find(function (x) { return x.id === driverId; });
+      document.getElementById("driverShellName").textContent = d ? d.short : "Driver";
+      routeDriverId = driverId;
+      routeDay = DAYS[todayIdx][0]; // a driver in the field only ever sees today, live
+      renderDriverShell();
+      startDriverTracking(driverId);
+    }
+    setInterval(function () {
+      fetchSharedState().then(function () {
+        if (role === "admin") {
+          renderAll();
+          // renderAll() doesn't touch the Route tab's map/packages — only switchToTab
+          // does — so if the admin is sitting on that tab watching a driver, refresh it
+          // too or the live car marker would look frozen until they tap away and back.
+          var routeView = document.getElementById("view-route");
+          if (routeView && routeView.classList.contains("active")) renderRouteTab();
+        } else {
+          renderDriverShell();
+        }
+      });
+    }, 8000);
+  });
+}
+
+(function () {
+  var role = localStorage.getItem("kidacademy_role");
+  var myDriverId = localStorage.getItem("kidacademy_my_driver_id");
+  if (role === "admin") { startApp("admin"); }
+  else if (role === "driver" && myDriverId) { startApp("driver", myDriverId); }
+  // else: leave the login gate showing
+})();
+</script>
+</body>
+</html>

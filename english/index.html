@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>CFS English</title>
+<style>
+  :root{
+    --bg:#131f24; --panel:#1f2c34; --line:#37464f; --ink:#fff; --sub:#92a0a8;
+    --green:#58cc02; --greendark:#4caf00; --red:#ff4b4b; --blue:#1cb0f6; --gold:#ffc800;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;}
+  body{display:flex;flex-direction:column;min-height:100vh;}
+
+  .topbar{display:flex;flex-direction:column;gap:4px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;}
+  .topbar .row{display:flex;align-items:center;gap:14px;}
+  .xbtn{background:none;border:none;color:#4b565c;font-size:26px;cursor:pointer;line-height:1;padding:4px;}
+  .barwrap{flex:1;height:16px;background:#3a464d;border-radius:8px;overflow:hidden;position:relative;}
+  .barfill{height:100%;background:var(--green);border-radius:8px;transition:width .35s ease,background .25s ease;width:0%;}
+  .barfill.hot{background:var(--gold);}
+  .hearts{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px;color:var(--red);white-space:nowrap;}
+  .streaklabel{align-self:center;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--green);height:14px;}
+  .streaklabel.hot{color:var(--gold);}
+
+  main{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 20px 10px;max-width:560px;margin:0 auto;width:100%;}
+  h1.qtitle{font-size:20px;font-weight:800;align-self:flex-start;margin:4px 0 22px;}
+
+  .bubblerow{display:flex;align-items:flex-start;gap:10px;width:100%;margin-bottom:18px;}
+  .bubblerow.right{flex-direction:row-reverse;}
+  .avatar{width:56px;height:56px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:28px;}
+  .avatar.a1{background:#8b5e3c;}
+  .avatar.a2{background:#f4b183;}
+  .bubble{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px;min-height:24px;position:relative;}
+  .bubble.blank{min-width:150px;min-height:24px;color:transparent;border-style:dashed;}
+  .speaker{background:none;border:none;color:var(--blue);font-size:18px;cursor:pointer;flex:0 0 auto;}
+  .speakerbig{width:64px;height:64px;border-radius:16px;background:var(--blue);border:none;color:#0b2330;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+  .options{width:100%;display:flex;flex-direction:column;gap:12px;margin-top:4px;}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;}
+  .opt .num{width:26px;height:26px;border-radius:6px;border:2px solid #4b565c;color:#4b565c;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .opt.selected{border-color:var(--blue);background:#1a3a4a;}
+  .opt.selected .num{border-color:var(--blue);color:var(--blue);background:#0f2733;}
+  .opt.correct{border-color:var(--green);background:#1a3a1a;}
+  .opt.correct .num{border-color:var(--green);color:var(--green);background:#0f2a0f;}
+  .opt.wrong{border-color:var(--red);background:#3a1a1a;}
+  .opt.wrong .num{border-color:var(--red);color:var(--red);background:#2a0f0f;}
+  .opt.dim{opacity:.45;}
+
+  .fillsentence{font-size:18px;font-weight:600;line-height:2.2;margin:10px 0 28px;}
+  .fillblankslot{display:inline-block;min-width:70px;border-bottom:2px solid var(--line);padding:2px 6px;color:var(--blue);font-weight:700;}
+  .wordbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-top:10px;}
+  .wordtile{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 18px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;}
+  .wordtile.used{visibility:hidden;}
+  .wordtile.placed{background:transparent;border-color:transparent;color:var(--blue);padding:2px 4px;cursor:pointer;}
+  .answerslot{min-height:46px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0;}
+
+  footer{border-top:2px solid var(--line);padding:16px 20px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;width:100%;box-sizing:border-box;}
+  .skipbtn{background:none;border:2px solid var(--line);color:#4b565c;font-weight:800;font-size:15px;padding:13px 22px;border-radius:14px;cursor:pointer;letter-spacing:.03em;}
+  .checkbtn{background:#3a464d;color:#5b666c;border:none;font-weight:800;font-size:15px;padding:15px 32px;border-radius:14px;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;border-bottom:4px solid #2e3940;}
+  .checkbtn.ready{background:var(--green);color:#fff;border-bottom-color:var(--greendark);cursor:pointer;}
+
+  .feedback{position:fixed;left:0;right:0;bottom:0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease;z-index:40;}
+  .feedback.show{transform:translateY(0);}
+  .feedback.ok{background:#0f3d1a;}
+  .feedback.bad{background:#3d1414;}
+  .feedback .frow{display:flex;align-items:center;gap:14px;}
+  .feedback .ficon{font-size:30px;}
+  .feedback .ftext{flex:1;}
+  .feedback .ftitle{font-weight:800;font-size:17px;}
+  .feedback.ok .ftitle{color:var(--green);}
+  .feedback.bad .ftitle{color:var(--red);}
+  .feedback .fsub{font-size:14px;color:var(--sub);margin-top:2px;}
+  .contbtn{font-weight:800;font-size:15px;padding:14px 28px;border-radius:14px;border:none;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;border-bottom:4px solid;}
+  .feedback.ok .contbtn{background:var(--green);color:#fff;border-bottom-color:var(--greendark);}
+  .feedback.bad .contbtn{background:var(--red);color:#fff;border-bottom-color:#cc3b3b;}
+  .fmeta{display:flex;gap:18px;margin-top:10px;padding-left:44px;}
+  .fmeta span{font-size:11px;font-weight:800;letter-spacing:.03em;color:inherit;opacity:.85;cursor:pointer;}
+  .feedback.ok .fmeta span{color:var(--green);}
+  .feedback.bad .fmeta span{color:var(--red);}
+
+  .endscreen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px;}
+  .endscreen .big{font-size:70px;}
+  .endscreen h2{font-size:26px;margin:4px 0 0;}
+  .endscreen p{color:var(--sub);font-size:15px;max-width:320px;}
+  .endstats{display:flex;gap:14px;margin-top:18px;}
+  .endstat{background:var(--panel);border-radius:14px;padding:14px 22px;text-align:center;}
+  .endstat .n{font-size:22px;font-weight:800;}
+  .endstat .l{font-size:11px;color:var(--sub);text-transform:uppercase;margin-top:2px;}
+  .restartbtn{margin-top:22px;background:var(--green);color:#fff;border:none;border-bottom:4px solid var(--greendark);font-weight:800;font-size:15px;padding:15px 34px;border-radius:14px;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;}
+
+  .owlscreen{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:20px;gap:10px;}
+  .owlrow{display:flex;align-items:flex-end;gap:10px;}
+  .owl{font-size:64px;}
+  .owlbubble{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="row">
+    <button class="xbtn" id="xBtn">&times;</button>
+    <div class="barwrap"><div class="barfill" id="barFill"></div></div>
+    <div class="hearts">❤️ <span id="heartsCount">5</span></div>
+  </div>
+  <div class="streaklabel" id="streakLabel" style="align-self:center;"></div>
+</div>
+
+<main id="mainArea"></main>
+
+<footer id="footerBar">
+  <button class="skipbtn" id="skipBtn">SKIP</button>
+  <button class="checkbtn" id="checkBtn">CHECK</button>
+</footer>
+
+<div class="feedback" id="feedback">
+  <div class="frow">
+    <div class="ficon" id="fIcon">✅</div>
+    <div class="ftext"><div class="ftitle" id="fTitle">Nicely done!</div><div class="fsub" id="fSub"></div></div>
+    <button class="contbtn" id="contBtn">CONTINUE</button>
+  </div>
+  <div class="fmeta" id="fMeta">
+    <span>😴 TOO EASY</span><span>⛰️ TOO DIFFICULT</span><span>🚩 REPORT</span>
+  </div>
+</div>
+
+<script>
+// CFS English — Duolingo-style exercises built around one real job: an after-school
+// academy admin in San José, CA handling parents, drivers, and scheduling.
+// Three exercise types, mixed together like real Duolingo: "chat" (pick the right
+// reply), "fillblank" (word-bank fill-in), "listen" (build the sentence from audio).
+var EXERCISES = [
+  { type: "chat", prompt: "When does the driver pick up Lily today?", options: ["She'll be picked up at three o'clock.", "She'll be busy tomorrow, how about Friday?"], correct: 0,
+    note: "Pickup times are given as a clock time, not a vague guess." },
+  { type: "chat", prompt: "I'm running late — will my son still be picked up?", options: ["Don't worry, the driver will wait a few extra minutes.", "No, you are too late, sorry."], correct: 0,
+    note: "Reassure first, then explain — it keeps a worried parent calm." },
+  { type: "fillblank", before: "Is school closed tomorrow? ", after: " there's no pickup.", answer: "Yes,", bank: ["Yes,", "Maybe,", "Never,", "Probably,"],
+    note: "Parents need a clear yes/no, not a maybe, for schedule changes." },
+  { type: "chat", prompt: "Which lane should I use for pickup at Merryhill?", options: ["Stay in your car — it's a drive-thru pickup lane.", "Park anywhere you like and walk in."], correct: 0,
+    note: "Some schools use a drive-thru lane — drivers need to know this in advance." },
+  { type: "listen", sentence: "Would you be able to cover Friday's class?", bank: ["Would", "you", "be", "able", "to", "cover", "Friday's", "class?"],
+    note: "Asking politely gets a better response than demanding, even when you're in a hurry." },
+  { type: "chat", prompt: "A parent is upset about a 20-minute delay with no call.", options: ["You're right, we should have called sooner — I'm sorry.", "It's not really our fault, traffic happens."], correct: 0,
+    note: "Acknowledge the parent's frustration before explaining — arguing first makes it worse." },
+  { type: "fillblank", before: "Always check the pickup ", after: " before releasing a child.", answer: "card", bank: ["card", "table", "window", "clock"],
+    note: "The pickup card is the one non-negotiable safety rule for every stop." },
+  { type: "chat", prompt: "We're a bit over budget on fuel this month.", options: ["One option is combining two shorter routes to save time.", "I don't know what to do, it's a big problem."], correct: 0,
+    note: "Always bring a possible solution when you raise a budget concern to your boss." },
+  { type: "listen", sentence: "We're thinking about taking the kids to the park.", bank: ["We're", "thinking", "about", "taking", "the", "kids", "to", "the", "park."],
+    note: "Casual small talk deserves a warm, easy answer — not a suspicious one." },
+  { type: "chat", prompt: "How do I get to the academy from the BART station?", options: ["Go straight, then turn right at the second light — it's on your left.", "It's somewhere that way, good luck."], correct: 0,
+    note: "Clear, step-by-step directions help someone new to the area the most." },
+  { type: "chat", prompt: "Does Lily have any allergies we should know about?", options: ["Yes, she's allergic to tree nuts — it's on her form.", "No allergies, whatever."], correct: 0,
+    note: "Confirming out loud makes sure a written form was actually read correctly." },
+  { type: "fillblank", before: "His EpiPen is in the front ", after: " of his backpack.", answer: "pocket", bank: ["pocket", "window", "ceiling", "table"],
+    note: "Emergency medication location should be stated clearly, not vaguely." },
+  { type: "listen", sentence: "He bumped his head on the slide, but he's alert and talking normally.", bank: ["He", "bumped", "his", "head", "on", "the", "slide,", "but", "he's", "alert", "and", "talking", "normally."],
+    note: "Mentioning a child is alert is one of the most reassuring things you can say after a bump." },
+  { type: "chat", prompt: "Would you be able to teach an extra class this Friday?", options: ["Let me check... yes, I'm free then.", "No, classes are not my problem."], correct: 0,
+    note: "A polite request deserves a polite, considered answer, not a flat refusal." },
+  { type: "chat", prompt: "Can we move Thursday's dance class to 5 PM instead of 4?", options: ["Sure, 5 PM works for me.", "Why would you even ask that?"], correct: 0,
+    note: "A simple, agreeable reply keeps scheduling changes low-friction." },
+  { type: "fillblank", before: "I'm sorry for the short ", after: " — this just came up.", answer: "notice", bank: ["notice", "chair", "window", "pencil"],
+    note: "Apologizing for short notice shows respect for someone's time." },
+  { type: "chat", prompt: "The academy will be closed Monday for the holiday — did everyone get the notice?", options: ["Yes, I sent it to all the parents this morning.", "I don't know, probably not."], correct: 0,
+    note: "A direct, confident answer reassures that important notices actually went out." },
+  { type: "listen", sentence: "Could you approve this expense by Friday?", bank: ["Could", "you", "approve", "this", "expense", "by", "Friday?"],
+    note: "Short, specific requests with a deadline are easiest for a busy boss to act on." },
+  { type: "chat", prompt: "A driver asks if they should call 911 or the parent first for a severe reaction.", options: ["Call 911 first if it's serious, then call me right away.", "Just wait and see what happens."], correct: 0,
+    note: "Clear emergency instructions should never be left to guesswork." },
+  { type: "fillblank", before: "I need an ambulance at 1715 Lundy ", after: ", Suite 128, San José.", answer: "Avenue", bank: ["Avenue", "Boulevard", "Freeway", "Bridge"],
+    note: "Giving the exact address first is the most important part of any emergency call." },
+  { type: "chat", prompt: "Any plans this weekend?", options: ["We're thinking about the library — story time for the kids.", "That's none of your business."], correct: 0,
+    note: "Casual small talk deserves a warm, easy answer, especially from a neighbor." },
+  { type: "listen", sentence: "The fastest way is to take 680 north and get off at Berryessa Road.", bank: ["The", "fastest", "way", "is", "to", "take", "680", "north", "and", "get", "off", "at", "Berryessa", "Road."],
+    note: "Mentioning the freeway number makes directions far easier to follow while driving." },
+  { type: "chat", prompt: "A parent asks if their child can still enroll in the violin class.", options: ["Yes, there's still room — I'll add her to the roster tonight.", "Maybe, I don't really know."], correct: 0,
+    note: "A confident yes with a concrete next step reassures a parent far more than a maybe." },
+  { type: "fillblank", before: "Thank you so much, I really ", after: " it.", answer: "appreciate", bank: ["appreciate", "measure", "borrow", "forget"],
+    note: "A genuine thank-you goes a long way when you're asking people for flexibility often." },
+  { type: "chat", prompt: "The new driver asks what to do if a child isn't at the pickup spot.", options: ["Wait a few minutes, then call the office right away.", "Just leave, it's not your problem."], correct: 0,
+    note: "A missing child at pickup always needs an immediate, clear response plan." },
+  { type: "chat", prompt: "A parent calls to say their flight got delayed — can you keep their son until 6 PM?", options: ["Of course, we'll take good care of him until you arrive.", "We close at 5, that's not our problem."], correct: 0,
+    note: "Flexibility and reassurance turn a stressful travel delay into a non-issue for a worried parent." },
+  { type: "fillblank", before: "Please remember to sign the ", after: " sheet when you drop her off.", answer: "sign-in", bank: ["sign-in", "lunch", "weather", "parking"],
+    note: "Sign-in sheets matter for safety — a gentle daily reminder keeps everyone on track." },
+  { type: "listen", sentence: "We do a fire drill on the first Friday of every month.", bank: ["We", "do", "a", "fire", "drill", "on", "the", "first", "Friday", "of", "every", "month."],
+    note: "Safety routines should be stated plainly so every parent knows what to expect." },
+  { type: "chat", prompt: "A driver texts that traffic on 680 is bad and they'll be 15 minutes late.", options: ["Thanks for the heads up, I'll let the parents know.", "You should have left earlier."], correct: 0,
+    note: "A calm, grateful reply keeps the driver comfortable reporting delays honestly next time." },
+  { type: "chat", prompt: "A new parent asks what the monthly tuition covers.", options: ["It covers pickup, homework help, and snacks — classes are billed separately.", "I'd have to guess, maybe everything?"], correct: 0,
+    note: "Clear answers about what's included build trust with a family that's still deciding." },
+  { type: "fillblank", before: "He left his jacket on the ", after: " this morning.", answer: "bus", bank: ["bus", "cloud", "ocean", "mountain"],
+    note: "Lost items are easiest to track down when you name exactly where they were left." },
+  { type: "listen", sentence: "Could everyone please wait by the front gate instead of the side door today?", bank: ["Could", "everyone", "please", "wait", "by", "the", "front", "gate", "instead", "of", "the", "side", "door", "today?"],
+    note: "A short, polite instruction is the clearest way to redirect a whole group at once." },
+  { type: "chat", prompt: "A teacher says two kids were arguing over a toy during free time.", options: ["Thanks for telling me, I'll check in with both of them.", "Kids argue, just ignore it."], correct: 0,
+    note: "Taking a small report seriously shows staff that nothing gets brushed aside." },
+  { type: "chat", prompt: "A parent wants to switch their daughter from Tuesday to Wednesday art class.", options: ["Sure, I'll move her starting next week.", "Switching is complicated, let's not."], correct: 0,
+    note: "A simple yes with a clear starting point is the most helpful answer to a scheduling request." },
+  { type: "fillblank", before: "The late pickup fee is five dollars for every ", after: " past 6 PM.", answer: "minute", bank: ["minute", "mile", "page", "pound"],
+    note: "Stating the fee unit clearly avoids confusion later at pickup time." },
+  { type: "listen", sentence: "Her grandmother will be picking her up today instead of her mom.", bank: ["Her", "grandmother", "will", "be", "picking", "her", "up", "today", "instead", "of", "her", "mom."],
+    note: "Noting a change in who's picking up keeps everyone safe and avoids confusion at the door." },
+  { type: "chat", prompt: "A driver asks if they should still come if it's raining heavily.", options: ["Yes, just drive carefully and give yourself extra time.", "Rain means no driving, obviously."], correct: 0,
+    note: "Clear weather guidance helps a driver make a safe, confident decision." },
+  { type: "chat", prompt: "A parent emails asking for a receipt for this month's tuition.", options: ["I'll email it over to you by tomorrow.", "We don't really do receipts."], correct: 0,
+    note: "A quick, specific promise is far more reassuring than a vague brush-off." },
+  { type: "fillblank", before: "Please keep the classroom door ", after: " during nap time.", answer: "closed", bank: ["closed", "open", "painted", "locked"],
+    note: "Small, specific instructions like this keep a classroom calm and predictable." },
+  { type: "listen", sentence: "Snack time starts right after we finish homework help.", bank: ["Snack", "time", "starts", "right", "after", "we", "finish", "homework", "help."],
+    note: "Describing the daily routine in order helps new parents picture their child's afternoon." },
+  { type: "chat", prompt: "A parent asks if you offer a sibling discount for two kids.", options: ["Yes, the second child gets 10% off tuition.", "No, and I'd rather not talk about it."], correct: 0,
+    note: "A clear, specific discount answer helps a family budget for both kids right away." },
+  { type: "fillblank", before: "Please have her bring a water ", after: " every day, especially in summer.", answer: "bottle", bank: ["bottle", "umbrella", "blanket", "flashlight"],
+    note: "Simple daily reminders like this one keep kids comfortable and parents informed." },
+  { type: "listen", sentence: "We switch to the summer schedule starting the first week of June.", bank: ["We", "switch", "to", "the", "summer", "schedule", "starting", "the", "first", "week", "of", "June."],
+    note: "Naming an exact start date avoids any confusion about when a schedule change begins." },
+  { type: "chat", prompt: "A driver asks if they can swap routes with another driver this Friday.", options: ["Sure, just let me know so I can update the schedule.", "Swapping routes isn't allowed, ever."], correct: 0,
+    note: "A flexible yes with one simple condition keeps drivers happy without losing track of who's where." },
+  { type: "chat", prompt: "A parent says their son has been quiet lately and asks if you've noticed anything.", options: ["I'll keep an eye on him and let you know what I see.", "He seems fine to me, don't worry about it."], correct: 0,
+    note: "Taking a parent's concern seriously, even without proof yet, builds real trust." },
+  { type: "fillblank", before: "We're out of construction paper — could you pick some up at the ", after: "?", answer: "store", bank: ["store", "beach", "airport", "gym"],
+    note: "Simple supply requests are easiest to act on when the destination is named plainly." },
+  { type: "listen", sentence: "Her brother will walk her to the van instead of a parent today.", bank: ["Her", "brother", "will", "walk", "her", "to", "the", "van", "instead", "of", "a", "parent", "today."],
+    note: "Any change in who walks a child to pickup should be stated clearly for everyone's safety." },
+  { type: "chat", prompt: "A parent asks why their child's folder was sent home empty this week.", options: ["I'm sorry, let me check and send the worksheets tomorrow.", "Folders are not really my department."], correct: 0,
+    note: "Owning a small mistake and offering a fix keeps a parent's trust intact." },
+  { type: "chat", prompt: "The owner asks how enrollment is looking for next semester.", options: ["We're up two students from last semester, mostly from referrals.", "I haven't really checked."], correct: 0,
+    note: "Specific numbers show the owner you're actually tracking the business, not guessing." },
+  { type: "fillblank", before: "Please label her lunchbox with her ", after: " so it doesn't get mixed up.", answer: "name", bank: ["name", "shoe size", "birthday", "address"],
+    note: "A simple labeling reminder prevents daily mix-ups among a room full of kids." },
+  { type: "listen", sentence: "The field trip bus leaves at nine and returns by two.", bank: ["The", "field", "trip", "bus", "leaves", "at", "nine", "and", "returns", "by", "two."],
+    note: "Giving both the departure and return time helps parents plan their whole day." },
+  { type: "chat", prompt: "A new driver asks how strict the five-minute late pickup fee really is.", options: ["We always apply it fairly, but I'll give a first-timer a pass.", "It's whatever I feel like that day."], correct: 0,
+    note: "Consistent but human policies are easiest for new staff to explain to parents." },
+  { type: "chat", prompt: "A parent asks if their child can bring a birthday treat to share with the class.", options: ["Yes, just let us know about any allergies in the room first.", "Sure, bring whatever, we don't track allergies."], correct: 0,
+    note: "Approving a treat while flagging allergies shows you can be welcoming and careful at once." },
+  { type: "fillblank", before: "The spare key to the supply closet is in the top ", after: " of my desk.", answer: "drawer", bank: ["drawer", "window", "ceiling", "sink"],
+    note: "Exact locations for shared items save everyone time when something is urgently needed." },
+  { type: "listen", sentence: "We'll call you right away if anything seems wrong.", bank: ["We'll", "call", "you", "right", "away", "if", "anything", "seems", "wrong."],
+    note: "This reassurance is one of the most important sentences an admin can say to a nervous parent." },
+  { type: "chat", prompt: "A parent asks if it's okay to pay tuition a few days late this month.", options: ["That's fine this once, just let me know when to expect it.", "Late is late, no exceptions ever."], correct: 0,
+    note: "A little grace for a one-time request keeps a good relationship with a reliable family." },
+  { type: "fillblank", before: "He left his glasses in the ", after: " room this afternoon.", answer: "art", bank: ["art", "ocean", "garage", "airport"],
+    note: "Naming the exact room makes a lost-item search quick instead of frustrating." },
+  { type: "listen", sentence: "Picture day is next Tuesday, so please dress her up a little.", bank: ["Picture", "day", "is", "next", "Tuesday,", "so", "please", "dress", "her", "up", "a", "little."],
+    note: "A heads-up like this gives parents enough time to plan ahead for a special day." },
+  { type: "chat", prompt: "A driver asks if they should wait if a parent is running five minutes behind.", options: ["Yes, just give them a few extra minutes and text me if it's longer.", "No, leave right on time no matter what."], correct: 0,
+    note: "A little flexibility with a clear limit keeps both the driver and parent comfortable." },
+  { type: "chat", prompt: "A parent wants to know if you have a waitlist for the after-school program.", options: ["We do, and I can add her name today if you'd like.", "Waitlists are too much trouble to keep track of."], correct: 0,
+    note: "Offering an immediate next step turns interest into a committed, happy family." },
+  { type: "fillblank", before: "Please make sure the gate is ", after: " after pickup each day.", answer: "locked", bank: ["locked", "painted", "measured", "decorated"],
+    note: "Safety instructions should be stated as a simple, repeatable habit." },
+  { type: "listen", sentence: "She's allowed to walk home alone starting this semester.", bank: ["She's", "allowed", "to", "walk", "home", "alone", "starting", "this", "semester."],
+    note: "Any permission change like this should be confirmed clearly so staff don't second-guess it." },
+  { type: "chat", prompt: "A teacher asks for more glue sticks before Friday's art project.", options: ["I'll grab some today so you're set for Friday.", "We'll see, maybe eventually."], correct: 0,
+    note: "A fast, concrete promise keeps a teacher's project on track without extra worry." },
+  { type: "chat", prompt: "The owner asks if the new driver has been reliable so far.", options: ["Yes, on time every day and the kids like him.", "He's fine I guess, hard to say."], correct: 0,
+    note: "Specific, positive feedback helps an owner trust a hiring decision was the right one." },
+  { type: "fillblank", before: "Homework club meets in the ", after: " every Monday and Wednesday.", answer: "library", bank: ["library", "parking lot", "kitchen", "garden"],
+    note: "Naming the exact meeting spot avoids confused kids wandering the building." },
+  { type: "listen", sentence: "We added a new pickup line to keep traffic moving faster.", bank: ["We", "added", "a", "new", "pickup", "line", "to", "keep", "traffic", "moving", "faster."],
+    note: "Explaining the reason behind a change makes parents far more willing to adjust to it." },
+  { type: "chat", prompt: "A parent asks if siblings can ride in the same van even if they're in different classes.", options: ["Yes, we always try to keep siblings together on the van.", "No, that's against some rule I think."], correct: 0,
+    note: "A confident yes about sibling convenience is an easy win for a parent's peace of mind." },
+  { type: "chat", prompt: "A driver reports the van's check-engine light came on this morning.", options: ["Thanks for catching that — I'll get it looked at today.", "It's probably nothing, just keep driving."], correct: 0,
+    note: "Taking a safety report seriously right away protects both the kids and the driver." },
+  { type: "fillblank", before: "Please return the signed form by this ", after: ".", answer: "Friday", bank: ["Friday", "ocean", "pencil", "window"],
+    note: "A clear deadline is the easiest way to get paperwork back on time." },
+  { type: "listen", sentence: "Thank you for being so patient with us this week.", bank: ["Thank", "you", "for", "being", "so", "patient", "with", "us", "this", "week."],
+    note: "A short thank-you after a busy week leaves parents feeling appreciated, not just managed." },
+  { type: "chat", prompt: "A parent asks if their daughter can bring her own snack instead of eating the provided one.", options: ["Of course, that's totally fine with us.", "No, everyone has to eat the same snack."], correct: 0,
+    note: "Simple, friendly flexibility on small things costs nothing and keeps parents happy." },
+  { type: "fillblank", before: "The lost-and-found box is next to the ", after: " in the front hallway.", answer: "office", bank: ["office", "garden", "roof", "parking lot"],
+    note: "Naming a clear landmark helps anyone find the lost-and-found without asking twice." },
+  { type: "listen", sentence: "Homework help ends at four thirty on Fridays instead of five.", bank: ["Homework", "help", "ends", "at", "four", "thirty", "on", "Fridays", "instead", "of", "five."],
+    note: "Calling out an exception to the usual schedule prevents a confused late pickup." },
+  { type: "chat", prompt: "A driver asks what to do if a parent isn't answering their phone at drop-off.", options: ["Wait a couple minutes, then try texting before calling the office.", "Just drop the child off anywhere and go."], correct: 0,
+    note: "A clear step-by-step plan keeps a driver calm instead of guessing in the moment." },
+  { type: "chat", prompt: "A parent asks if you can send a weekly update on what the kids are learning.", options: ["Sure, I'll start sending a short Friday recap.", "We don't really have time for that."], correct: 0,
+    note: "A small weekly habit like this makes parents feel genuinely connected to their child's day." },
+  { type: "fillblank", before: "Please bring an extra change of ", after: " for the water day activity.", answer: "clothes", bank: ["clothes", "chairs", "books", "lamps"],
+    note: "Specific packing reminders prevent a soggy, uncomfortable afternoon for a kid." },
+  { type: "listen", sentence: "We'll email you a reminder the night before any field trip.", bank: ["We'll", "email", "you", "a", "reminder", "the", "night", "before", "any", "field", "trip."],
+    note: "Promising a reminder in advance takes real pressure off a busy parent's memory." },
+  { type: "chat", prompt: "A teacher asks if it's okay to rearrange the classroom desks for group work.", options: ["Sure, just let me know if you need help moving anything.", "Desks stay exactly where they are, no changes."], correct: 0,
+    note: "Supporting a teacher's classroom choices, with an offer to help, builds a good working relationship." },
+  { type: "chat", prompt: "The owner asks if parent complaints have gone down since the new pickup line started.", options: ["Yes, we've had almost no complaints about pickup since then.", "I haven't really been keeping track."], correct: 0,
+    note: "Tracking results after a change shows the owner that decisions are actually working." },
+  { type: "fillblank", before: "Her emergency contact card is in the front of her ", after: " folder.", answer: "blue", bank: ["blue", "metal", "glass", "wooden"],
+    note: "Knowing exactly where emergency info lives matters most in the moment you actually need it." },
+  { type: "listen", sentence: "The new driver starts training with us on Monday morning.", bank: ["The", "new", "driver", "starts", "training", "with", "us", "on", "Monday", "morning."],
+    note: "A clear start date for new staff keeps onboarding organized from day one." },
+  { type: "chat", prompt: "A parent asks if their son can skip nap time since he's not tired anymore.", options: ["He can do quiet reading instead if he's not sleepy.", "No, naps are mandatory no matter what."], correct: 0,
+    note: "Offering a reasonable alternative is more helpful than a flat no to a growing kid's needs." },
+  { type: "chat", prompt: "A driver asks if they get paid extra for covering someone else's route.", options: ["Yes, covering an extra route comes with extra pay.", "No, covering is just part of the job."], correct: 0,
+    note: "A clear, fair answer about pay keeps drivers willing to help out when it's needed." },
+  { type: "fillblank", before: "Please park in the back lot, not along the ", after: " in front.", answer: "curb", bank: ["curb", "ceiling", "river", "hallway"],
+    note: "Clear parking instructions keep the front entrance clear and safe for pickup." },
+  { type: "listen", sentence: "We really appreciate how understanding you've been about the schedule change.", bank: ["We", "really", "appreciate", "how", "understanding", "you've", "been", "about", "the", "schedule", "change."],
+    note: "Thanking a parent by name for their patience turns a policy change into a relationship moment." },
+  { type: "chat", prompt: "A parent asks if you can text instead of call for quick updates.", options: ["Sure, texting works great for quick things.", "We only communicate by phone call, period."], correct: 0,
+    note: "Offering a parent's preferred way to communicate makes small updates far more likely to get read." },
+  { type: "fillblank", before: "The sign-out clipboard hangs on a hook by the ", after: " door.", answer: "front", bank: ["front", "basement", "roof", "garage"],
+    note: "Pointing to one exact spot keeps a busy pickup line moving instead of searching." },
+  { type: "listen", sentence: "We added a second driver so routes run a little faster now.", bank: ["We", "added", "a", "second", "driver", "so", "routes", "run", "a", "little", "faster", "now."],
+    note: "Explaining a staffing change helps parents understand why pickup suddenly feels smoother." },
+  { type: "chat", prompt: "A driver asks what to say if a parent is upset about being charged a late fee.", options: ["Listen first, then explain the policy calmly and offer to note it this once.", "Just tell them rules are rules and hang up."], correct: 0,
+    note: "Listening before explaining turns a tense moment into a manageable conversation." },
+  { type: "chat", prompt: "A parent asks if the academy is open on minimum days at school.", options: ["Yes, we're open all day on minimum days too.", "We're closed whenever school schedules get weird."], correct: 0,
+    note: "A simple yes on tricky school-calendar days removes a parent's biggest scheduling worry." },
+  { type: "fillblank", before: "Please make sure her inhaler stays in the front pocket of her ", after: ".", answer: "backpack", bank: ["backpack", "umbrella", "lunchbox", "shoe"],
+    note: "Medical items need one consistent, known location every single day." },
+  { type: "listen", sentence: "I'll introduce the new driver to everyone at pickup tomorrow.", bank: ["I'll", "introduce", "the", "new", "driver", "to", "everyone", "at", "pickup", "tomorrow."],
+    note: "A short introduction plan helps parents feel comfortable with a new face right away." },
+  { type: "chat", prompt: "A teacher asks if they can start a reading rewards chart on the wall.", options: ["I love that idea, go ahead and set it up.", "Charts on the wall are against the rules."], correct: 0,
+    note: "Encouraging a teacher's creative idea costs nothing and boosts morale." },
+  { type: "chat", prompt: "The owner asks if the summer program is fully staffed yet.", options: ["Almost — I just need one more driver for the morning shift.", "I haven't started thinking about summer yet."], correct: 0,
+    note: "A specific, almost-there answer shows real progress instead of a worrying blank stare." },
+  { type: "fillblank", before: "The spare set of van keys hangs on the ", after: " board in the office.", answer: "key", bank: ["key", "bulletin", "chalk", "score"],
+    note: "A specific storage spot for spares avoids a scramble when the main set goes missing." },
+  { type: "listen", sentence: "Her medication needs to be given right after lunch, not before.", bank: ["Her", "medication", "needs", "to", "be", "given", "right", "after", "lunch,", "not", "before."],
+    note: "Timing details for medication must be exact, never approximate." },
+  { type: "chat", prompt: "A parent asks if you can hold their child's spot while they're on vacation for two weeks.", options: ["Yes, we'll keep her spot and just pause billing while she's away.", "No, spots can't ever be held for any reason."], correct: 0,
+    note: "A reasonable accommodation for vacation keeps a loyal family from looking elsewhere." },
+  { type: "chat", prompt: "A driver asks if kids need to wear seatbelts even for the short five-minute route.", options: ["Yes, seatbelts every time, no matter how short the ride.", "Short rides don't really need seatbelts."], correct: 0,
+    note: "Safety rules should never bend just because a trip feels short." },
+  { type: "fillblank", before: "Please have him wear closed-toe shoes for the ", after: " trip to the park.", answer: "field", bank: ["field", "nap", "snack", "reading"],
+    note: "Specific clothing requirements for an activity prevent a kid from being left out or hurt." },
+  { type: "listen", sentence: "You can always reach me directly if something feels urgent.", bank: ["You", "can", "always", "reach", "me", "directly", "if", "something", "feels", "urgent."],
+    note: "Giving a parent a direct line for urgent matters is one of the most reassuring things an admin can say." },
+  { type: "chat", prompt: "A parent asks if their child can switch from the van route to walking home with a neighbor.", options: ["Sure, just send me a note confirming the change.", "We can't track who walks with whom."], correct: 0,
+    note: "Asking for one simple written confirmation protects everyone when pickup arrangements change." },
+  { type: "fillblank", before: "The copier paper is stored in the closet next to the ", after: " room.", answer: "teacher's", bank: ["teacher's", "pool", "garden", "garage"],
+    note: "Knowing exactly where supplies live keeps small daily tasks from becoming a hunt." },
+  { type: "listen", sentence: "We moved story time to right before snack instead of after.", bank: ["We", "moved", "story", "time", "to", "right", "before", "snack", "instead", "of", "after."],
+    note: "Calling out the new order of the day helps kids and parents adjust quickly." },
+  { type: "chat", prompt: "A driver asks what to do if two kids need picking up at the exact same time from different spots.", options: ["Call me and I'll send the second driver to help right away.", "Just pick whichever one is closer and skip the other."], correct: 0,
+    note: "A backup plan for overlapping pickups keeps every child covered, not just the easier one." },
+  { type: "chat", prompt: "A parent asks if you offer any discount for paying the whole semester upfront.", options: ["Yes, paying upfront gets a small discount.", "No, we don't really think about pricing that way."], correct: 0,
+    note: "A clear yes with a number is the fastest way to convert interest into an upfront payment." },
+  { type: "fillblank", before: "Please remind him to zip his coat before going outside for ", after: ".", answer: "recess", bank: ["recess", "nap", "lunch", "reading"],
+    note: "Small daily reminders like this keep kids comfortable in changing weather." },
+  { type: "listen", sentence: "The driver will honk twice so you know the van has arrived.", bank: ["The", "driver", "will", "honk", "twice", "so", "you", "know", "the", "van", "has", "arrived."],
+    note: "A simple signal like this helps parents know exactly when to come outside." },
+  { type: "chat", prompt: "A teacher asks if they can take the class outside for extra recess on a nice day.", options: ["Sounds great, just let the office know when you head out.", "Extra recess isn't really something we do."], correct: 0,
+    note: "Supporting a teacher's good instinct, with one simple notification step, keeps things safe and flexible." },
+  { type: "chat", prompt: "The owner asks if parents have mentioned the new online payment system.", options: ["Yes, several parents said it's much easier than before.", "No one's said anything either way."], correct: 0,
+    note: "Specific positive feedback helps the owner see that a new system investment is paying off." },
+  { type: "fillblank", before: "Her asthma action plan is clipped inside the ", after: " binder on my desk.", answer: "red", bank: ["red", "wooden", "glass", "metal"],
+    note: "Color-coding a medical binder makes it instantly findable in an emergency." },
+  { type: "listen", sentence: "We'll keep her inside if the air quality is too bad for recess.", bank: ["We'll", "keep", "her", "inside", "if", "the", "air", "quality", "is", "too", "bad", "for", "recess."],
+    note: "Clear weather and air-quality judgment calls reassure parents their child is being watched closely." },
+  { type: "chat", prompt: "A parent asks if you can note that only her and her husband are allowed to pick up their son.", options: ["Absolutely, I'll update his file right now.", "We don't really keep track of who picks up who."], correct: 0,
+    note: "Treating a pickup-authorization request with full seriousness is one of the most important things an admin does." },
+  { type: "chat", prompt: "A driver asks if the van needs an oil change soon based on the mileage.", options: ["Good catch, I'll schedule that this week.", "It'll be fine for a while longer."], correct: 0,
+    note: "Taking vehicle maintenance seriously protects the kids who ride in it every day." },
+  { type: "fillblank", before: "Please have her wear sunscreen before the outdoor water ", after: " this Friday.", answer: "day", bank: ["day", "test", "nap", "snack"],
+    note: "A simple sun-safety reminder before an outdoor event shows parents you're thinking ahead." },
+  { type: "listen", sentence: "I'll make sure every driver has the updated pickup list by Monday.", bank: ["I'll", "make", "sure", "every", "driver", "has", "the", "updated", "pickup", "list", "by", "Monday."],
+    note: "A concrete deadline for updating staff keeps a schedule change from slipping through the cracks." },
+  { type: "chat", prompt: "A parent asks if their child can be picked up by an Uber driver instead of a listed adult.", options: ["No, only people on the approved pickup list, for safety.", "Sure, whoever shows up is fine."], correct: 0,
+    note: "Pickup safety rules should stay firm even when a request sounds convenient." },
+  { type: "fillblank", before: "The extra booster seats are stored in the ", after: " closet by the office.", answer: "supply", bank: ["supply", "reading", "music", "art"],
+    note: "Knowing exactly where safety equipment lives saves time during a busy pickup rush." },
+  { type: "listen", sentence: "We'll add a short Mandarin lesson to the afternoon schedule.", bank: ["We'll", "add", "a", "short", "Mandarin", "lesson", "to", "the", "afternoon", "schedule."],
+    note: "Announcing a new activity clearly helps parents know what to expect that day." },
+  { type: "chat", prompt: "A driver asks if they should still do the route if the van smells like something is leaking.", options: ["No, park it and call me — safety first, I'll arrange backup.", "Just drive carefully and hope it's nothing."], correct: 0,
+    note: "A possible mechanical issue should always stop a route immediately, no guessing." },
+  { type: "chat", prompt: "A parent asks if you can email a copy of the handbook again.", options: ["Of course, I'll send it over today.", "You should still have it from enrollment."], correct: 0,
+    note: "Resending a document with no fuss is far more helpful than implying it's their fault." },
+  { type: "fillblank", before: "Please have him bring his library ", after: " on Thursdays.", answer: "card", bank: ["card", "ladder", "umbrella", "bike"],
+    note: "Day-specific reminders help kids remember items tied to a weekly routine." },
+  { type: "listen", sentence: "The office phone is the fastest way to reach us during pickup hours.", bank: ["The", "office", "phone", "is", "the", "fastest", "way", "to", "reach", "us", "during", "pickup", "hours."],
+    note: "Pointing parents to the fastest contact method cuts down on missed messages." },
+  { type: "chat", prompt: "A teacher asks if they can swap this week's craft project for something else.", options: ["Sure, your call — just let me know what supplies you need.", "No, the schedule is fixed for the whole semester."], correct: 0,
+    note: "Giving a teacher room to adapt, while staying ready to help, keeps classrooms creative." },
+  { type: "chat", prompt: "The owner asks if the Berryessa location gets more walk-in interest than before.", options: ["Yes, we've had several new families stop by this month.", "Not sure, I don't really track walk-ins."], correct: 0,
+    note: "Noticing and reporting foot traffic trends helps an owner plan for growth." },
+  { type: "fillblank", before: "Her hearing aid battery is in a small bag inside her ", after: " pocket.", answer: "front", bank: ["front", "back", "side", "bottom"],
+    note: "Exact details about medical devices prevent a scramble if a battery needs changing." },
+  { type: "listen", sentence: "We'll send a photo update after today's field trip.", bank: ["We'll", "send", "a", "photo", "update", "after", "today's", "field", "trip."],
+    note: "A small promise like a photo update turns a routine outing into a shared moment for parents." },
+  { type: "chat", prompt: "A parent asks if you can keep their child's peanut allergy info private from other families.", options: ["Yes, we only share it with staff who need to know.", "It's posted on the wall for everyone to see."], correct: 0,
+    note: "Respecting medical privacy while still keeping staff informed builds real trust." },
+  { type: "chat", prompt: "A driver asks if they can bring their own kid along on an empty route.", options: ["Let's talk it through first — insurance and safety need a quick check.", "Sure, no one will notice."], correct: 0,
+    note: "Pausing to think through liability shows responsible judgment instead of a careless yes." },
+  { type: "fillblank", before: "Please keep umbrellas by the ", after: " for rainy pickup days.", answer: "entrance", bank: ["entrance", "roof", "sink", "ceiling"],
+    note: "Simple seasonal prep like this keeps rainy pickups calm instead of chaotic." },
+  { type: "listen", sentence: "I'll personally walk the new driver through the whole route first.", bank: ["I'll", "personally", "walk", "the", "new", "driver", "through", "the", "whole", "route", "first."],
+    note: "Offering to personally train someone shows real investment in getting it right the first time." }
+];
+var idx = 0, hearts = 5, correctCount = 0, streak = 0, selectedIdx = null, checked = false;
+var fillChoice = null;       // the picked word for a fillblank exercise
+var listenPicked = [];       // ordered indices chosen for a listen exercise
+var listenUsed = [];         // which bank indices are already placed
+
+var mainArea = document.getElementById("mainArea");
+var barFill = document.getElementById("barFill");
+var streakLabel = document.getElementById("streakLabel");
+var heartsCount = document.getElementById("heartsCount");
+var checkBtn = document.getElementById("checkBtn");
+var skipBtn = document.getElementById("skipBtn");
+var feedback = document.getElementById("feedback");
+var fIcon = document.getElementById("fIcon");
+var fTitle = document.getElementById("fTitle");
+var fSub = document.getElementById("fSub");
+var contBtn = document.getElementById("contBtn");
+
+var OWL_LINES = ["You're getting good at this!", "Keep it up!", "You're on a roll!", "Nice work so far!"];
+
+function speak(text) {
+  // iOS Safari can silently drop speechSynthesis inside an iframe (this app
+  // runs embedded in one from the Mini Programs launcher) — ask the top-level
+  // page to speak it too, since that context reliably has audio access.
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "cfs-speak", text: text, lang: "en-US", rate: 0.95 }, "*");
+    }
+  } catch (e) {}
+  try {
+    if (!window.speechSynthesis) return;
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+    setTimeout(function () {
+      try {
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US"; u.rate = 0.95;
+        var voices = window.speechSynthesis.getVoices();
+        var v = voices.find(function (x) { return /en[-_]US/i.test(x.lang); });
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e2) {}
+    }, 80);
+  } catch (e) {}
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+function updateStreakUI() {
+  var hot = streak >= 5;
+  barFill.classList.toggle("hot", hot);
+  streakLabel.classList.toggle("hot", hot);
+  streakLabel.textContent = streak >= 2 ? streak + " IN A ROW" : "";
+}
+
+function renderQuestion() {
+  checked = false; selectedIdx = null; fillChoice = null; listenPicked = []; listenUsed = [];
+  var ex = EXERCISES[idx];
+  barFill.style.width = Math.round((idx / EXERCISES.length) * 100) + "%";
+
+  if (ex.type === "chat") renderChat(ex);
+  else if (ex.type === "fillblank") renderFillBlank(ex);
+  else if (ex.type === "listen") renderListen(ex);
+  updateCheckBtn();
+}
+
+function renderChat(ex) {
+  mainArea.innerHTML =
+    '<h1 class="qtitle">Complete the chat</h1>' +
+    '<div class="bubblerow">' +
+      '<div class="avatar a1">🧑</div>' +
+      '<div class="bubble"><button class="speaker" data-say="' + esc(ex.prompt) + '">🔊</button>' + esc(ex.prompt) + '</div>' +
+    '</div>' +
+    '<div class="bubblerow right">' +
+      '<div class="avatar a2">🧑‍💼</div>' +
+      '<div class="bubble blank">______</div>' +
+    '</div>' +
+    '<div class="options" id="optionsBox">' +
+      ex.options.map(function (opt, i) {
+        return '<button class="opt" data-i="' + i + '"><span class="num">' + (i + 1) + '</span><span>' + esc(opt) + '</span></button>';
+      }).join("") +
+    '</div>';
+  mainArea.querySelector(".speaker").onclick = function (e) { speak(e.currentTarget.getAttribute("data-say")); };
+  mainArea.querySelectorAll(".opt").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      selectedIdx = parseInt(b.getAttribute("data-i"), 10);
+      mainArea.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("selected"); });
+      b.classList.add("selected");
+      updateCheckBtn();
+    };
+  });
+  speak(ex.prompt);
+}
+
+function renderFillBlank(ex) {
+  mainArea.innerHTML =
+    '<h1 class="qtitle">Fill in the blank</h1>' +
+    '<div class="fillsentence">' + esc(ex.before) + '<span class="fillblankslot" id="blankSlot">____</span>' + esc(ex.after) + '</div>' +
+    '<div class="wordbank" id="bankBox">' +
+      ex.bank.map(function (w, i) { return '<button class="wordtile" data-w="' + i + '">' + esc(w) + '</button>'; }).join("") +
+    '</div>';
+  mainArea.querySelectorAll(".wordtile").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      var w = ex.bank[parseInt(b.getAttribute("data-w"), 10)];
+      fillChoice = w;
+      document.getElementById("blankSlot").textContent = w;
+      mainArea.querySelectorAll(".wordtile").forEach(function (x) { x.classList.remove("selected"); x.style.borderColor = ""; x.style.color = ""; });
+      b.style.borderColor = "#1cb0f6"; b.style.color = "#1cb0f6";
+      updateCheckBtn();
+    };
+  });
+}
+
+function renderListen(ex) {
+  mainArea.innerHTML =
+    '<h1 class="qtitle">Tap what you hear</h1>' +
+    '<button class="speakerbig" id="listenBtn">🔊</button>' +
+    '<div class="answerslot" id="answerSlot"></div>' +
+    '<div class="wordbank" id="bankBox">' +
+      ex.bank.map(function (w, i) { return '<button class="wordtile" data-w="' + i + '">' + esc(w) + '</button>'; }).join("") +
+    '</div>';
+  document.getElementById("listenBtn").onclick = function () { speak(ex.sentence); };
+  renderListenAnswer(ex);
+  mainArea.querySelectorAll(".wordtile").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      var i = parseInt(b.getAttribute("data-w"), 10);
+      if (listenUsed.indexOf(i) !== -1) return;
+      listenUsed.push(i); listenPicked.push(i);
+      renderListenAnswer(ex);
+      updateCheckBtn();
+    };
+  });
+  speak(ex.sentence);
+}
+function renderListenAnswer(ex) {
+  var slot = document.getElementById("answerSlot");
+  slot.innerHTML = listenPicked.map(function (i, pos) {
+    return '<span class="wordtile placed" data-pos="' + pos + '">' + esc(ex.bank[i]) + '</span>';
+  }).join(" ");
+  mainArea.querySelectorAll(".wordbank .wordtile").forEach(function (b) {
+    var i = parseInt(b.getAttribute("data-w"), 10);
+    b.classList.toggle("used", listenUsed.indexOf(i) !== -1);
+  });
+  slot.querySelectorAll(".placed").forEach(function (b) {
+    b.onclick = function () {
+      if (checked) return;
+      var pos = parseInt(b.getAttribute("data-pos"), 10);
+      var removedIdx = listenPicked[pos];
+      listenPicked.splice(pos, 1);
+      listenUsed.splice(listenUsed.indexOf(removedIdx), 1);
+      renderListenAnswer(ex);
+      updateCheckBtn();
+    };
+  });
+}
+
+function updateCheckBtn() {
+  var ex = EXERCISES[idx];
+  var ready = false;
+  if (ex.type === "chat") ready = selectedIdx !== null;
+  else if (ex.type === "fillblank") ready = fillChoice !== null;
+  else if (ex.type === "listen") ready = listenPicked.length === ex.bank.length;
+  checkBtn.classList.toggle("ready", ready && !checked);
+}
+
+function isAnswerCorrect(ex) {
+  if (ex.type === "chat") return selectedIdx === ex.correct;
+  if (ex.type === "fillblank") return fillChoice === ex.answer;
+  if (ex.type === "listen") return listenPicked.map(function (i) { return ex.bank[i]; }).join(" ") === ex.sentence;
+  return false;
+}
+
+function showResult(isCorrect, ex) {
+  var opts = mainArea.querySelectorAll(".opt");
+  if (ex.type === "chat") {
+    opts.forEach(function (b, i) {
+      b.classList.remove("selected");
+      if (i === ex.correct) b.classList.add("correct");
+      else if (i === selectedIdx) b.classList.add("wrong");
+      else b.classList.add("dim");
+    });
+  }
+
+  if (isCorrect) {
+    correctCount++; streak++;
+    updateStreakUI();
+    fIcon.textContent = "✅";
+    var titles = ["Nicely done!", "Great!", "Awesome!", "Excellent!", "Amazing!"];
+    fTitle.textContent = titles[Math.min(streak, titles.length - 1)];
+    fSub.textContent = ex.note || "";
+    feedback.className = "feedback show ok";
+  } else {
+    streak = 0; updateStreakUI();
+    hearts = Math.max(0, hearts - 1);
+    heartsCount.textContent = hearts;
+    var correctText = ex.type === "chat" ? ex.options[ex.correct]
+      : ex.type === "fillblank" ? ex.before + ex.answer + ex.after
+      : ex.sentence;
+    fIcon.textContent = "❌";
+    fTitle.textContent = "Correct answer: " + correctText;
+    fSub.textContent = ex.note || "";
+    feedback.className = "feedback show bad";
+  }
+}
+
+checkBtn.onclick = function () {
+  if (checked) return;
+  var ex = EXERCISES[idx];
+  if (ex.type === "chat" && selectedIdx === null) return;
+  if (ex.type === "fillblank" && fillChoice === null) return;
+  if (ex.type === "listen" && listenPicked.length !== ex.bank.length) return;
+  checked = true;
+  showResult(isAnswerCorrect(ex), ex);
+};
+
+function maybeShowOwl(cb) {
+  // Every 3-in-a-row, show a brief owl encouragement screen before the next question,
+  // matching Duolingo's own mid-lesson motivation interstitials.
+  if (streak > 0 && streak % 3 === 0) {
+    document.getElementById("footerBar").style.display = "none";
+    mainArea.innerHTML =
+      '<div class="owlscreen">' +
+        '<div class="owlrow"><div class="owl">🦉</div><div class="owlbubble">' + OWL_LINES[Math.floor(Math.random() * OWL_LINES.length)] + '</div></div>' +
+      '</div>';
+    var cont = document.createElement("button");
+    cont.className = "contbtn"; cont.style.cssText = "position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--green);color:#fff;border-bottom:4px solid var(--greendark);";
+    cont.textContent = "CONTINUE";
+    document.body.appendChild(cont);
+    cont.onclick = function () {
+      cont.remove();
+      document.getElementById("footerBar").style.display = "flex";
+      cb();
+    };
+  } else {
+    cb();
+  }
+}
+
+contBtn.onclick = function () {
+  feedback.className = "feedback";
+  if (hearts <= 0) { renderOutOfHearts(); return; }
+  idx++;
+  if (idx >= EXERCISES.length) { renderEnd(); return; }
+  maybeShowOwl(function () { renderQuestion(); });
+};
+
+skipBtn.onclick = function () {
+  if (checked) return;
+  streak = 0; updateStreakUI();
+  idx++;
+  if (idx >= EXERCISES.length) { renderEnd(); return; }
+  renderQuestion();
+};
+
+function exitLesson() {
+  try {
+    if (window.wx && window.wx.miniProgram && typeof window.wx.miniProgram.navigateBack === "function") {
+      window.wx.miniProgram.navigateBack();
+      return;
+    }
+  } catch (e) {}
+  if (window.history.length > 1) { window.history.back(); }
+  else { window.location.href = "/app/"; }
+}
+function showExitConfirm() {
+  var ov = document.getElementById("exitConfirmOverlay");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "exitConfirmOverlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;";
+    ov.innerHTML =
+      '<div style="background:#1c2b33;border:1px solid #3a464c;border-radius:16px;padding:24px;max-width:320px;width:100%;text-align:center;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;color:#fff;">' +
+        '<div style="font-size:16px;font-weight:700;margin-bottom:8px;">Leave this lesson?</div>' +
+        '<div style="font-size:13px;color:#cbd5d8;margin-bottom:20px;">Your progress on this attempt will be lost.</div>' +
+        '<div style="display:flex;gap:10px;">' +
+          '<button id="exitCancelBtn" style="flex:1;padding:12px 0;border-radius:10px;border:2px solid #3a464c;background:none;color:#cbd5d8;font-weight:800;font-size:14px;">CANCEL</button>' +
+          '<button id="exitLeaveBtn" style="flex:1;padding:12px 0;border-radius:10px;border:none;background:#ff4b4b;color:#fff;font-weight:800;font-size:14px;">LEAVE</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.getElementById("exitCancelBtn").onclick = function () { ov.style.display = "none"; };
+    document.getElementById("exitLeaveBtn").onclick = function () { exitLesson(); };
+  }
+  ov.style.display = "flex";
+}
+document.getElementById("xBtn").onclick = function () {
+  showExitConfirm();
+};
+
+function renderOutOfHearts() {
+  document.getElementById("footerBar").style.display = "none";
+  barFill.style.width = "100%";
+  mainArea.innerHTML =
+    '<div class="endscreen">' +
+      '<div class="big">💔</div>' +
+      '<h2>Out of hearts!</h2>' +
+      '<p>No worries — every academy admin has a rough call sometimes. Take a breath and try again.</p>' +
+      '<button class="restartbtn" id="restartBtn">TRY AGAIN</button>' +
+    '</div>';
+  document.getElementById("restartBtn").onclick = resetAndStart;
+}
+
+function renderEnd() {
+  document.getElementById("footerBar").style.display = "none";
+  barFill.style.width = "100%";
+  var xp = correctCount * 10;
+  mainArea.innerHTML =
+    '<div class="endscreen">' +
+      '<div class="big">🎉</div>' +
+      '<h2>Lesson complete!</h2>' +
+      '<p>Real phrases for real pickup calls, driver briefings, and parent conversations.</p>' +
+      '<div class="endstats">' +
+        '<div class="endstat"><div class="n">' + xp + '</div><div class="l">XP</div></div>' +
+        '<div class="endstat"><div class="n">' + correctCount + '/' + EXERCISES.length + '</div><div class="l">Correct</div></div>' +
+        '<div class="endstat"><div class="n">' + hearts + '</div><div class="l">Hearts left</div></div>' +
+      '</div>' +
+      '<button class="restartbtn" id="restartBtn">PRACTICE AGAIN</button>' +
+    '</div>';
+  document.getElementById("restartBtn").onclick = resetAndStart;
+}
+
+function resetAndStart() {
+  idx = 0; hearts = 5; correctCount = 0; streak = 0; heartsCount.textContent = hearts;
+  updateStreakUI();
+  document.getElementById("footerBar").style.display = "flex";
+  renderQuestion();
+}
+
+// iOS Safari sometimes needs speechSynthesis "unlocked" by a real user gesture
+// before it will play anything else in this document/session — do that silently
+// on the very first tap anywhere on the page, separate from any specific speaker button.
+function unlockSpeech() {
+  try {
+    if (!window.speechSynthesis) return;
+    var u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+document.addEventListener("touchend", unlockSpeech, { once: true, passive: true });
+document.addEventListener("click", unlockSpeech, { once: true });
+
+renderQuestion();
+</script>
+</body>
+</html>

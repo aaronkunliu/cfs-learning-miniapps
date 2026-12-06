@@ -1,0 +1,23 @@
+{
+  "valid": true,
+  "count": 2191,
+  "source_wav_bytes": 235499668,
+  "mp3_bytes": 54775700,
+  "size_reduction_percent": 76.74,
+  "source_duration_seconds": 5337.94,
+  "elapsed_seconds": 171.95,
+  "every_mp3_decoded_and_non_silent": true,
+  "encoding": {
+    "format": "mp3",
+    "mime_type": "audio/mpeg",
+    "bitrate_kbps": 80,
+    "sample_rate": 22050,
+    "channels": 1,
+    "quality": 2,
+    "encoder": "lameenc",
+    "encoder_version": "1.9.0",
+    "decoder_validation": "miniaudio 1.73"
+  },
+  "subjective_quality_reviewed": false,
+  "browser_playback_tested": false
+}

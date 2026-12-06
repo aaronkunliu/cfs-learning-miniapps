@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>CFS Services</title>
+<style>
+  :root{ --green:#07C160; --bg:#EFEFF4; --card:#FFFFFF; --ink:#111; --sub:#8A8A8E; --line:#E3E3E7; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);}
+  .topbar{position:sticky;top:0;z-index:50;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;}
+  .topbar h1{margin:0;font-size:18px;font-weight:700;}
+  .topbar .sub{font-size:12px;opacity:.9;margin-top:2px;}
+  .locrow{margin:10px 16px;padding:10px 14px;background:var(--card);border-radius:12px;font-size:13px;color:var(--sub);}
+  .locrow b{color:var(--ink);}
+  .section-title{padding:16px 16px 6px;font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;}
+  .cardlist{padding:0 16px;display:flex;flex-direction:column;gap:10px;}
+  .place{background:var(--card);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;}
+  .place .emoji{font-size:26px;flex:0 0 auto;}
+  .place .name{font-weight:700;font-size:15px;}
+  .place .desc{font-size:12px;color:var(--sub);margin-top:2px;line-height:1.4;}
+  .place .go{margin-left:auto;color:var(--green);font-size:12px;font-weight:700;flex:0 0 auto;align-self:center;}
+  .pillrow{display:flex;gap:8px;padding:0 16px;overflow-x:auto;}
+  .pillrow a{flex:0 0 auto;background:var(--card);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap;}
+  .footer-note{padding:16px;text-align:center;font-size:11px;color:#B0B0B4;line-height:1.5;}
+  .verified{display:inline-block;font-size:9px;font-weight:700;background:#E4F8ED;color:#1F8A52;border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:1px;}
+  .live{display:inline-block;font-size:9px;font-weight:700;background:#E8F0FE;color:#1A73E8;border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:1px;}
+  .tblwrap{margin:0 16px 14px;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);}
+  table.cfs{width:100%;border-collapse:collapse;font-size:13px;}
+  table.cfs th{background:#F7F7FA;color:var(--sub);text-transform:uppercase;letter-spacing:.02em;font-size:10px;font-weight:700;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);}
+  table.cfs td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4;}
+  table.cfs tr:last-child td{border-bottom:none;}
+  table.cfs td a{color:var(--green);font-weight:700;text-decoration:none;white-space:nowrap;}
+  table.cfs td.place-name{font-weight:700;}
+  .note-block{margin:0 16px 14px;background:var(--card);border-radius:14px;padding:14px;font-size:13px;line-height:1.6;}
+  .note-block b{color:var(--ink);}
+  .note-block ul{margin:8px 0 0;padding-left:18px;}
+  .note-block li{margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>📍 Services · Berryessa Guide</h1>
+  <div class="sub">Parks, libraries, food & getting around — for people who live and work here</div>
+</div>
+
+<div class="locrow">📍 You're centered on <b>Berryessa, San José, CA 95132</b> — the neighborhood around Berryessa Rd / King Rd / Capitol Ave, served by Ruskin, Northwood, Piedmont, Morrill, Sierramont, and Mabel Mattos schools.</div>
+
+<div class="section-title">Parks, Trails &amp; Recreation <span class="verified">verified</span></div>
+<div class="tblwrap"><table class="cfs">
+<tr><th>Place</th><th>Location</th><th>What's there</th></tr>
+<tr><td class="place-name">Vinci Park</td><td>Vinci Park Way &amp; Hikido Dr</td><td>Neighborhood playground, street parking. <a href="https://www.google.com/maps/search/?api=1&query=Vinci+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Brooktree Park</td><td>Flickinger Rd &amp; Fallingtree Ave</td><td>Neighborhood park, street parking. <a href="https://www.google.com/maps/search/?api=1&query=Brooktree+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Flickinger Park</td><td>Flickinger Ave &amp; Tourney Dr</td><td>Playgrounds, softball fields, basketball courts, picnic areas, restrooms, parking lot. <a href="https://www.google.com/maps/search/?api=1&query=Flickinger+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Cataldi Park</td><td>Cataldi Dr &amp; Morrill Ave</td><td>Play areas, picnic areas, volleyball, basketball, tennis, parking lot. <a href="https://www.google.com/maps/search/?api=1&query=Cataldi+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Penitencia Creek Park</td><td>3050 Berryessa Rd</td><td>Playgrounds, picnic areas, restrooms, parking lot by the community center. <a href="https://www.google.com/maps/search/?api=1&query=3050+Berryessa+Rd+San+Jose+CA" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Penitencia Creek County Park &amp; Trail</td><td>Mabury Rd &amp; N Jackson Ave, and Penitencia Creek Park</td><td>Creekside walking, paved and gravel sections. <a href="https://www.google.com/maps/search/?api=1&query=Penitencia+Creek+County+Park+and+Trail+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Commodore Park &amp; Berryessa Community Garden</td><td>N Jackson Ave &amp; Commodore Dr</td><td>Neighborhood green space and community garden near the creek trail. <a href="https://www.google.com/maps/search/?api=1&query=Commodore+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Berryessa Creek Park</td><td>Isadora Dr &amp; Messina Dr</td><td>Playgrounds, softball, picnic areas, street parking. <a href="https://www.google.com/maps/search/?api=1&query=Berryessa+Creek+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Noble Park</td><td>Noble Ave &amp; Collette Dr</td><td>Playground, street parking, near the library. <a href="https://www.google.com/maps/search/?api=1&query=Noble+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Townsend Park</td><td>Townsend Ave &amp; Townsend Park Cir</td><td>Neighborhood park with tennis courts. <a href="https://www.google.com/maps/search/?api=1&query=Townsend+Park+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">San José Municipal Golf Course</td><td>1560 Oakland Rd</td><td>Public golf course. <a href="https://www.google.com/maps/search/?api=1&query=1560+Oakland+Rd+San+Jose+CA" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Alum Rock Park</td><td>15350 Penitencia Creek Rd</td><td>Canyon hiking, picnic areas, parking. <a href="https://www.google.com/maps/search/?api=1&query=15350+Penitencia+Creek+Rd+San+Jose+CA" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Sierra Vista Open Space Preserve</td><td>4200 Sierra Rd</td><td>Foothill hiking and views — 37 free spaces, seasonal 5:15 PM gate close. <a href="https://www.google.com/maps/search/?api=1&query=4200+Sierra+Rd+San+Jose+CA" target="_blank">Map ↗</a></td></tr>
+</table></div>
+
+<div class="section-title">Grocery Stores &amp; Markets <span class="verified">verified</span></div>
+<div class="tblwrap"><table class="cfs">
+<tr><th>Store</th><th>Address</th><th>What to find</th></tr>
+<tr><td class="place-name">99 Ranch Market</td><td>1688 Hostetter Rd</td><td>Chinese and other Asian groceries, produce, pantry staples. <a href="https://www.google.com/maps/search/?api=1&query=99+Ranch+Market+1688+Hostetter+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Costco Wholesale</td><td>1709 Automation Pkwy</td><td>Bulk groceries, household goods, gas, food court. <a href="https://www.google.com/maps/search/?api=1&query=Costco+1709+Automation+Pkwy+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">H Mart</td><td>1710 Oakland Rd</td><td>Korean and other Asian groceries, North Park Plaza. <a href="https://www.google.com/maps/search/?api=1&query=H+Mart+1710+Oakland+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Safeway at Market Park</td><td>1455 Berryessa Rd</td><td>Full supermarket near Berryessa BART. <a href="https://www.google.com/maps/search/?api=1&query=Safeway+1455+Berryessa+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Safeway at Capitol</td><td>2558 Berryessa Rd</td><td>Full supermarket at Berryessa Rd &amp; N Capitol Ave. <a href="https://www.google.com/maps/search/?api=1&query=Safeway+2558+Berryessa+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Sprouts Farmers Market</td><td>1028 E. Brokaw Rd &amp; 375 N. Capitol Ave</td><td>Two locations — produce, bulk foods, groceries. <a href="https://www.google.com/maps/search/?api=1&query=Sprouts+Farmers+Market+San+Jose+Brokaw" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Gabrielle's Food Market</td><td>1190 N. Capitol Ave</td><td>Neighborhood grocery, Berryessa Hills Shopping Center. <a href="https://www.google.com/maps/search/?api=1&query=Gabrielle%27s+Food+Market+1190+N+Capitol+Ave+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Lucky Supermarket</td><td>3457 McKee Rd</td><td>Full supermarket on the McKee corridor. <a href="https://www.google.com/maps/search/?api=1&query=Lucky+Supermarket+3457+McKee+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Chavez Supermarket &amp; Taqueria</td><td>2327 McKee Rd</td><td>Mexican groceries and prepared food. <a href="https://www.google.com/maps/search/?api=1&query=Chavez+Supermarket+2327+McKee+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Seafood City Supermarket</td><td>1535 Landess Ave, Suite 115, Milpitas</td><td>Filipino and other Asian groceries. <a href="https://www.google.com/maps/search/?api=1&query=Seafood+City+Supermarket+Landess+Ave+Milpitas" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">99 Ranch Market, Milpitas Square</td><td>338 Barber Ln, Milpitas</td><td>Asian supermarket with surrounding restaurants &amp; shops. <a href="https://www.google.com/maps/search/?api=1&query=99+Ranch+Market+Milpitas+Square" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Berryessa Farmers' Market</td><td>955 Piedmont Rd, Piedmont Middle School lot</td><td>Saturday produce market, 9 AM–1 PM. 2026 season ends Sat, Nov 14. <a href="https://www.google.com/maps/search/?api=1&query=Piedmont+Middle+School+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">San José Flea Market</td><td>1590 Berryessa Rd</td><td>Fri–Sun market: produce, food, books, plants, clothing, tools, collectibles. <a href="https://www.google.com/maps/search/?api=1&query=San+Jose+Flea+Market+1590+Berryessa+Rd" target="_blank">Map ↗</a></td></tr>
+</table></div>
+
+<div class="section-title">Restaurants, Cafés, Stores &amp; Malls <span class="verified">verified</span></div>
+<div class="tblwrap"><table class="cfs">
+<tr><th>Shopping area</th><th>Restaurants &amp; stores</th></tr>
+<tr><td class="place-name">Pacific Rim Plaza I<br>1628–1698 Hostetter Rd</td><td>Kura Revolving Sushi Bar, GEN Korean BBQ House, Bambu (Vietnamese desserts &amp; drinks), Poké House, Venus Cafe, Vons Chicken, 99 Ranch Market. <a href="https://www.google.com/maps/search/?api=1&query=Pacific+Rim+Plaza+Hostetter+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Pacific Rim Plaza II<br>1701 &amp; 1715 Lundy Ave</td><td>Dough Zone Dumpling House, Shin's Tofu House, Tokyo Sushi. <a href="https://www.google.com/maps/search/?api=1&query=1701+Lundy+Ave+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Berryessa Hills Shopping Center<br>1142–1198 N. Capitol Ave</td><td>Pho San Jose (1174), McDonald's (1142), Gabrielle's Food Market, dd's DISCOUNTS, AutoZone. Pho Tay Do nearby at 2481 Berryessa Rd. <a href="https://www.google.com/maps/search/?api=1&query=Berryessa+Hills+Shopping+Center+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Berryessa Rd near Capitol<br>2514–2558 Berryessa Rd</td><td>CVS (2514), The UPS Store (2530), Red Chili Thai &amp; Vietnamese Cuisine (2538), Safeway (2558). <a href="https://www.google.com/maps/search/?api=1&query=2530+Berryessa+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Market Park<br>1401–1477 Berryessa Rd</td><td>CVS, Safeway, and at 1477: Sam &amp; Curry, Shihlin Taiwan Street Snacks, Dunkin'. Carbon Health Urgent Care at 1411 Berryessa Rd, Suite 30. <a href="https://www.google.com/maps/search/?api=1&query=1477+Berryessa+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">North Park Plaza<br>1702–1712 Oakland Rd</td><td>H Mart, California Fish Grill, bb.q Chicken, Ono Hawaiian BBQ, Baja Fresh, Starbucks. <a href="https://www.google.com/maps/search/?api=1&query=North+Park+Plaza+Oakland+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">E. Brokaw Rd shopping area</td><td>Sprouts, Ross Dress for Less, HomeGoods, Ulta Beauty, The Habit Burger Grill, MOD Pizza, Starbird Chicken. <a href="https://www.google.com/maps/search/?api=1&query=E+Brokaw+Rd+San+Jose+shopping" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Upper North Capitol Ave</td><td>Mr. SiuMai (2070 N. Capitol Ave) for dim sum; Pho Kim Long (2082 N. Capitol Ave) for Vietnamese noodle soups &amp; rice plates. <a href="https://www.google.com/maps/search/?api=1&query=2070+N+Capitol+Ave+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Capitol Square<br>375 N. Capitol Ave at McKee Rd</td><td>Sprouts, Burlington, Five Below, Chipotle, Crunch Fitness. Target nearby at 450 N. Capitol Ave. <a href="https://www.google.com/maps/search/?api=1&query=Capitol+Square+375+N+Capitol+Ave+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Great Mall<br>447 Great Mall Dr, Milpitas</td><td>Indoor outlet mall — Nike Factory Store, UNIQLO, Coach, H&amp;M, Dave &amp; Buster's, Century Theatres. <a href="https://www.google.com/maps/search/?api=1&query=Great+Mall+Milpitas" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Milpitas Square / McCarthy Ranch / Milpitas Town Center</td><td>Milpitas Square: 99 Ranch &amp; Asian dining. McCarthy Ranch: Walmart, Best Buy, restaurants. Milpitas Town Center (E. Calaveras Blvd): Safeway, Chick-fil-A, Staples. <a href="https://www.google.com/maps/search/?api=1&query=McCarthy+Ranch+Milpitas" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">Hardware &amp; postal services</td><td>Home Depot (1177 Great Mall Dr, Milpitas). Berryessa Post Office (1315 Piedmont Rd). San José Main Post Office (1750 Lundy Ave). <a href="https://www.google.com/maps/search/?api=1&query=Berryessa+Post+Office+1315+Piedmont+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+</table></div>
+
+<div class="section-title">Libraries, Books &amp; Community <span class="verified">verified</span></div>
+<div class="note-block">
+  <b>Berryessa Branch Library</b> — 3355 Noble Avenue, 408-808-3050, 84 parking spaces. Hours: Mon &amp; Fri 2–6 PM, Tue–Thu 10 AM–7 PM, Sat 10 AM–6 PM, Sun 12–5 PM. Closed Nov 26–27 for Thanksgiving.
+  <ul>
+    <li>A free library card gives access to Libby e-books/audiobooks in English, Spanish, Chinese, and Vietnamese.</li>
+    <li>Other nearby libraries: Educational Park Branch (1772 Educational Park Dr) and Milpitas Library (160 N. Main St). Used books: Recycle Bookstore (1066 The Alameda) and the flea market's book vendors.</li>
+    <li>Berryessa Community Center (3050 Berryessa Rd, 408-251-6392) offers preschool, after-school programs, youth camps, fitness/wellness classes, older-adult programs, and weekday senior lunches.</li>
+  </ul>
+  <a href="https://www.google.com/maps/search/?api=1&query=Berryessa+Branch+Library+3355+Noble+Ave+San+Jose" target="_blank" style="color:var(--green);font-weight:700;text-decoration:none;">Map ↗</a>
+</div>
+<div class="tblwrap"><table class="cfs">
+<tr><th>Date</th><th>Event</th></tr>
+<tr><td>Sat, Nov 14</td><td>Berryessa Farmers' Market 9 AM–1 PM at Piedmont Middle School. At the library: English conversation for Mandarin speakers 10:30–11:30 AM, Filipino bilingual storytime &amp; parol lantern making 11 AM–1 PM, kids' chess club 3–4 PM (registration closed).</td></tr>
+<tr><td>Sun, Nov 15</td><td>Diwali Celebration 3–4 PM at the library — story, crafts, dance, snacks. Reading to Children follows at 4 PM.</td></tr>
+<tr><td>Tue–Thu, Nov 17–19</td><td>Library: English conversation, Music &amp; Movement, Games for Older Adults (Tue); one-on-one computer help (Wed); Family Storytime (Thu 11 AM).</td></tr>
+<tr><td>Fri, Nov 20</td><td>Berryessa Book Club, 2–3 PM at the library — meets the third Friday of the month.</td></tr>
+<tr><td>Sat, Nov 21</td><td>Reading to Children 11–11:30 AM, and Fall Flower Arrangement Workshop 2–4:30 PM (full) at the library.</td></tr>
+<tr><td>Dec 4–6</td><td>Friends of the Milpitas Library Winter Book Sale, 160 N. Main St. Fri &amp; Sat 10 AM–5 PM, Sun 10 AM–4 PM.</td></tr>
+<tr><td>May 8, 2027</td><td>Berryessa Art &amp; Wine Festival, 10 AM–5 PM at Penitencia Creek Park (per organizer).</td></tr>
+</table></div>
+
+<div class="section-title">Roads, Transit &amp; Parking <span class="verified">verified</span></div>
+<div class="tblwrap"><table class="cfs">
+<tr><th>Area</th><th>Streets &amp; access</th></tr>
+<tr><td class="place-name">Around Paolo Ct</td><td>Paolo Court connects to Donohue Drive. Streets off Donohue: Donohue Ct, Doxey Dr, Lowney Way, Nutmeg Ct, Brater Ct, Brantley Dr, Seville Way, Pecan Ct, Vinci Park Way. Donohue also connects to Sierra Road.</td></tr>
+<tr><td class="place-name">Main Berryessa roads</td><td>Sierra Rd, Flickinger Ave, Berryessa Rd, Hostetter Rd, Lundy Ave, N Capitol Ave, Morrill Ave, Cropley Ave, Piedmont Rd, Noble Ave, Mabury Rd, N Jackson Ave, Oakland Rd, E Brokaw Rd. Regional: I-680, I-880, US-101, Montague Expy / Landess Ave.</td></tr>
+<tr><td class="place-name">Berryessa / North San José BART</td><td>1620 Berryessa Rd. VTA manages 1,527 spaces — $3 daily, $7/calendar day long-term, $50 monthly. Green Line suspended Nov 14–15 for track work; Orange Line on a modified schedule. <a href="https://www.google.com/maps/search/?api=1&query=1620+Berryessa+Rd+San+Jose" target="_blank">Map ↗</a></td></tr>
+<tr><td class="place-name">VTA light rail</td><td>Hostetter (1531 N. Capitol Ave) — 100-space park-and-ride. Also along N. Capitol: Cropley (1897), Berryessa Light Rail (1244), Penitencia Creek (842). Note: Berryessa Light Rail and Berryessa BART are different stations/addresses.</td></tr>
+<tr><td class="place-name">Flea market parking</td><td>Free daytime Friday parking; free weekend parking before 8 AM. After 8 AM: $10 Saturday, $20 Sunday (admission included).</td></tr>
+<tr><td class="place-name">Parking on Paolo Ct</td><td>Check the curb and posted signs for the exact space. Street-sweeping day for Paolo Ct is unverified — confirm locally before relying on it.</td></tr>
+</table></div>
+
+<div class="footer-note">Verified details (addresses, hours, dates) can change — always confirm before relying on them for a trip, event, or parking plan. Have a correction or an update? Tell the team and we'll fix it here.</div>
+
+</body>
+</html>
